@@ -36,3 +36,16 @@ Then add to the repo's `CLAUDE.md`: the GitHub organization, the language for Gi
 Or turn on auto-update for this marketplace in `/plugin`.
 
 The repo is `claude-kit`, but the plugin is `dev-kit`: the `claude-` prefix is reserved for Anthropic.
+
+## Project repos
+
+| Repository | What it holds |
+|---|---|
+| [backend](https://github.com/personal-tutor/personal-ai-tutor-backend) | API, AI service, main design |
+| [frontend](https://github.com/personal-tutor/personal-ai-tutor-frontend) | Web app |
+| [infrastructure](https://github.com/personal-tutor/personal-ai-tutor-infrastructure) | Cloud setup |
+| claude-kit (this one) | Shared Claude Code skills and settings |
+
+## License
+
+[Apache-2.0](LICENSE), except the skills that have their own `LICENSE` file.
