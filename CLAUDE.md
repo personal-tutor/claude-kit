@@ -1,0 +1,25 @@
+# claude-kit
+
+Shared Claude Code setup for all project repos. Start here when something must be added to every project.
+
+## Project repos
+
+GitHub organization: `personal-tutor`. Local clones sit next to this folder.
+
+| Repo | What it holds | Stack |
+|---|---|---|
+| `claude-kit` | Shared skills, MCP config, Claude docs (plugin `dev-kit`) | Markdown, JSON |
+| `personal-ai-tutor-backend` | GraphQL API and AI service (`ai-service/`) | Nest.js, Python, LangGraph |
+| `personal-ai-tutor-frontend` | Web app (PWA) | React, Vite, TypeScript |
+| `personal-ai-tutor-infrastructure` | Cloud setup | Terraform, Google Cloud, Docker |
+| `.github` | Organization files (`SECURITY.md`, PR template) | Markdown |
+
+## Adding something to every project
+
+- Check each repo in the table. Read its `CLAUDE.md` and `CODE_CONVENTIONS.md` first.
+- Agree with the user before adding a tool, skill, hook, MCP server, plugin or integration.
+- Work on a branch in each repo and merge through a pull request. The user pushes and merges.
+- All repos are public: no secrets, tokens or personal notes.
+- Everything stored in GitHub is in simple English.
+- When a repo is added or removed, update the table.
+- Write the PR description with the template: https://github.com/personal-tutor/.github/blob/main/PULL_REQUEST_TEMPLATE.md
