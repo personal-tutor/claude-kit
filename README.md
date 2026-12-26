@@ -14,7 +14,9 @@ Shared Claude Code skills and MCP config.
 
 ## Connect a repo
 
-Once per repo:
+The commands below need the Claude Code CLI. If `claude` is not found (the VS Code extension does not add it to PATH), type `/plugins` in the extension instead: add `personal-tutor/claude-kit` on the Marketplaces tab, then install `dev-kit` with "Install for this project".
+
+Once per machine, and once for each new project repo (it writes `.claude/settings.json`):
 
     claude plugin marketplace add personal-tutor/claude-kit --scope project
 
