@@ -5,6 +5,8 @@ Shared Claude Code skills and MCP config.
 ## What is inside
 
 - `skills/writing-tickets`: how to write GitHub issues.
+- `skills/code-conventions`: general code rules for all project repos.
+- `docs/claude-setup.md`: which Claude Code tools the project uses and how to set up a new computer.
 - `skills/grill-me`, `skills/grilling`: questions a plan before work starts. From [mattpocock/skills](https://github.com/mattpocock/skills) at `688f28b`, MIT license.
 - `.mcp.json`: GitHub MCP server and Context7 (current library docs, no key needed).
 
