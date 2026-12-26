@@ -1,0 +1,5 @@
+{
+  "name": "dev-kit",
+  "owner": { "name": "personal-tutor" },
+  "plugins": [{ "name": "dev-kit", "source": "./" }]
+}
