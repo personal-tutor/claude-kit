@@ -10,7 +10,6 @@ Shared Claude Code skills and MCP config.
 ## Before you start
 
 - Set the `GITHUB_PAT` environment variable. Without it `/mcp` shows `github` as failed.
-- This repo is private, so git needs access to it: `gh auth login`, then `gh auth setup-git` (or any other git credential helper).
 
 ## Connect a repo
 
