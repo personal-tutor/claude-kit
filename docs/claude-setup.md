@@ -49,7 +49,7 @@ Not stored in the repos: personal `~/.claude/CLAUDE.md` and MCP servers that nee
 | `python.yml` | `ruff format` in `ai-service/` | backend |
 | `terraform.yml` | `terraform fmt`, `terraform validate` | infrastructure |
 
-A check runs only when matching files are staged. Its tool must be installed: `ruff` for Python files, Terraform (and `terraform init`) for `.tf` files.
+A check runs only when matching files are staged. Its tool must be installed: `ruff` for Python files, Terraform for `.tf` files (with `terraform init` in each folder that has them).
 
 Once per computer, then restart the terminal and the editor:
 
@@ -59,6 +59,12 @@ Once per computer, then restart the terminal and the editor:
 Once per clone:
 
     lefthook install
+
+Then check, also after every `ref` change, that the shared checks were loaded:
+
+    lefthook dump
+
+It must list the jobs of every shared file the repo uses. If the fetch failed, Lefthook only warns and the exit code is still 0. Push a new tag before you update `ref` to it.
 
 A project repo loads the shared files by tag (`ref: hooks-v1` in its `lefthook.yml`). To change a check: edit it here, merge, create a new tag (`hooks-v2`) and update `ref` in each repo. Never move a tag.
 

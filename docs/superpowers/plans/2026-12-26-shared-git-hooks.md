@@ -74,7 +74,7 @@ Expected: the commit fails, `gitleaks` reports 1 leak. Then `git restore --stage
 - [ ] **Step 7:** Commit: `chore: add shared git hooks`
 - [ ] **Step 8 (user):** Push, merge the pull request, then `git tag hooks-v1` on `main` and `git push origin hooks-v1`.
 
-### Task 3: Connect the three project repos
+### Task 3: Connect the project repos and `.github`
 
 Starts after `hooks-v1` is on GitHub.
 
@@ -90,11 +90,14 @@ Each `lefthook.yml` is one remote: `git_url: https://github.com/personal-tutor/c
 | `personal-ai-tutor-backend` | `lefthook/common.yml`, `lefthook/typescript.yml`, `lefthook/python.yml` |
 | `personal-ai-tutor-frontend` | `lefthook/common.yml`, `lefthook/typescript.yml` |
 | `personal-ai-tutor-infrastructure` | `lefthook/common.yml`, `lefthook/terraform.yml` |
+| `.github` | `lefthook/common.yml` |
+
+Each `lefthook.yml` also has `assert_lefthook_installed: true` and the `gitleaks` job copied from `common.yml` (same `name`, so it runs once). Without the copy, a failed fetch leaves no hooks and a secret is committed. `.github` has no `CLAUDE.md`, so only `lefthook.yml` is added there.
 
 For each repo:
 
 - [ ] **Step 1:** Update `main`, then `git switch -c chore/git-hooks`.
 - [ ] **Step 2:** Write the files, run `lefthook install` and `lefthook validate`.
-- [ ] **Step 3:** Run `lefthook dump`. Expected: the output has the `gitleaks` job, which proves the remote was fetched.
+- [ ] **Step 3:** Run `lefthook dump`. Expected: the output has the jobs of every listed file, which proves the remote was fetched. The exit code is not enough. Also run the secret test once with a `ref` that does not exist: the commit must still fail.
 - [ ] **Step 4:** Run the secret test from Task 2, Step 4. Expected: the commit fails.
 - [ ] **Step 5:** Commit: `chore: add git hooks`. The user pushes and merges.
