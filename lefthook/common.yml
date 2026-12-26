@@ -1,0 +1,8 @@
+# Checks for every repo.
+# Without this, a commit passes silently when Lefthook is not found.
+assert_lefthook_installed: true
+
+pre-commit:
+  jobs:
+    - name: gitleaks
+      run: gitleaks git --pre-commit --staged --redact --verbose

@@ -1,0 +1,9 @@
+pre-commit:
+  jobs:
+    - name: terraform-fmt
+      glob: "*.tf"
+      run: terraform fmt {staged_files}
+      stage_fixed: true
+    - name: terraform-validate
+      glob: "*.tf"
+      run: terraform validate

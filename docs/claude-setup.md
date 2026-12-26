@@ -38,6 +38,32 @@ The commands need the `claude` CLI. The VS Code extension does not add it to PAT
 
 Not stored in the repos: personal `~/.claude/CLAUDE.md` and MCP servers that need a personal key (for example Stitch).
 
+## Git hooks
+
+[Lefthook](https://lefthook.dev) runs checks before every commit. The shared checks are in `lefthook/` of this repo.
+
+| File | Checks | Used by |
+|---|---|---|
+| `common.yml` | `gitleaks` (secrets) | all repos |
+| `typescript.yml` | Prettier, `tsc --noEmit` | backend, frontend |
+| `python.yml` | `ruff format` in `ai-service/` | backend |
+| `terraform.yml` | `terraform fmt`, `terraform validate` | infrastructure |
+
+A check runs only when matching files are staged. Its tool must be installed: `ruff` for Python files, Terraform (and `terraform init`) for `.tf` files.
+
+Once per computer, then restart the terminal and the editor:
+
+    winget install --id evilmartians.lefthook --version 2.3.3
+    winget install --id Gitleaks.Gitleaks --version 8.30.1
+
+Once per clone:
+
+    lefthook install
+
+A project repo loads the shared files by tag (`ref: hooks-v1` in its `lefthook.yml`). To change a check: edit it here, merge, create a new tag (`hooks-v2`) and update `ref` in each repo. Never move a tag.
+
+`git commit --no-verify` skips the hooks, so CI must run `gitleaks` again.
+
 ## Later
 
 | Tool | When | What for |

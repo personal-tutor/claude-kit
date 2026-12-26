@@ -1,0 +1,9 @@
+pre-commit:
+  jobs:
+    - name: prettier
+      glob: "*.{ts,tsx,js,jsx,css,scss,graphql}"
+      run: npx --no-install prettier --write {staged_files}
+      stage_fixed: true
+    - name: tsc
+      glob: "*.{ts,tsx}"
+      run: npx --no-install tsc --noEmit
