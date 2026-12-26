@@ -30,3 +30,5 @@ Then add to the repo's `CLAUDE.md`: the GitHub organization, the language for Gi
     claude plugin update dev-kit@dev-kit --scope project
 
 Or turn on auto-update for this marketplace in `/plugin`.
+
+The repo is `claude-kit`, but the plugin is `dev-kit`: the `claude-` prefix is reserved for Anthropic.
