@@ -21,5 +21,6 @@ GitHub organization: `personal-tutor`. Local clones sit next to this folder.
 - Work on a branch in each repo and merge through a pull request. The user pushes and merges.
 - All repos are public: no secrets, tokens or personal notes.
 - Everything stored in GitHub is in simple English.
-- When a repo is added or removed, update the table.
+- Shared permission rules live in `settings/permissions.json`. Edit them there, then run `node settings/sync.mjs`. `--check` only reports differences.
+- When a repo is added or removed, update the table and the list in `settings/sync.mjs`.
 - Write the PR description with the template: https://github.com/personal-tutor/.github/blob/main/PULL_REQUEST_TEMPLATE.md
