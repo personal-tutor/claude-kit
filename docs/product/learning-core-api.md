@@ -12,6 +12,8 @@
 | Repetition | `today` | `submitAttempt` |
 | Exercise | | `updateExercise`, `deleteExercise`, `regenerateExercise`, `toggleExerciseSaved` |
 | Mistakes and saved | `mistakes`, `savedExercises` | |
+| Progress | `progress` | |
+| Settings | `usage` (spend of this month and the limit) | |
 
 ## Decisions
 
