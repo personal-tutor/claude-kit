@@ -1,0 +1,7 @@
+pre-commit:
+  jobs:
+    - name: ruff-format
+      root: ai-service/
+      glob: "*.py"
+      run: ruff format {staged_files}
+      stage_fixed: true

@@ -1,0 +1,14 @@
+pre-commit:
+  jobs:
+    - name: terraform-fmt
+      glob: "*.tf"
+      run: terraform fmt {staged_files}
+      stage_fixed: true
+    # "terraform validate" checks one folder, so it runs in every folder with staged files.
+    # Each of these folders needs "terraform init" once.
+    - name: terraform-validate
+      glob: "*.tf"
+      run: |
+        for f in {staged_files}; do dirname "$f"; done | sort -u | while read -r d; do
+          terraform -chdir="$d" validate || exit 1
+        done

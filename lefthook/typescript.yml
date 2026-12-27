@@ -1,0 +1,12 @@
+pre-commit:
+  jobs:
+    - name: prettier
+      glob: "*.{ts,tsx,js,jsx,css,scss,graphql}"
+      run: npx --no-install prettier --write {staged_files}
+      stage_fixed: true
+    # "tsc --noEmit" checks nothing when the root tsconfig only lists references (Vite).
+    # Then "tsc -b" is used, and the referenced configs must set "noEmit".
+    - name: tsc
+      glob: "*.{ts,tsx}"
+      run: |
+        if grep -q '"references"' tsconfig.json; then npx --no-install tsc -b; else npx --no-install tsc --noEmit; fi

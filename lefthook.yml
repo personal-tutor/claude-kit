@@ -1,0 +1,3 @@
+# Git hooks of this repo. The shared checks are in lefthook/.
+extends:
+  - lefthook/common.yml
