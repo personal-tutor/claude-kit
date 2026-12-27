@@ -6,6 +6,7 @@ Shared Claude Code skills and MCP config.
 
 - `skills/writing-tickets`: how to write GitHub issues.
 - `skills/code-conventions`: general code rules for all project repos.
+- `docs/product/`: shared product docs for all repos (main design, topics and sessions).
 - `docs/claude-setup.md`: which Claude Code tools the project uses and how to set up a new computer.
 - `skills/grill-me`, `skills/grilling`: questions a plan before work starts. From [mattpocock/skills](https://github.com/mattpocock/skills) at `688f28b`, MIT license.
 - `lefthook/`: shared git hooks (secret scan and basic checks). Setup: `docs/claude-setup.md`.
@@ -53,10 +54,10 @@ The repo is `claude-kit`, but the plugin is `dev-kit`: the `claude-` prefix is r
 
 | Repository | What it holds |
 |---|---|
-| [backend](https://github.com/personal-tutor/personal-ai-tutor-backend) | API, AI service, main design |
+| [backend](https://github.com/personal-tutor/personal-ai-tutor-backend) | API and AI service |
 | [frontend](https://github.com/personal-tutor/personal-ai-tutor-frontend) | Web app |
 | [infrastructure](https://github.com/personal-tutor/personal-ai-tutor-infrastructure) | Cloud setup |
-| claude-kit (this one) | Shared Claude Code skills and settings |
+| claude-kit (this one) | Shared Claude Code skills, settings and product docs |
 
 ## License
 
