@@ -1,0 +1,53 @@
+# Learning core: GraphQL API
+
+**Status:** agreed 2026-12-27. Field lists of the types are written with the code.
+**Extends:** [user flows](learning-core-design.md).
+
+## Operations
+
+| Screen | Queries | Mutations |
+|---|---|---|
+| Topics | `topics`, `topic(id)` | `createTopic`, `updatePlan`, `approvePlan`, `archiveTopic`, `deleteTopic` |
+| Subtopic and chat | `subtopic(id)` | `askQuestion` (with an optional exercise as context), `saveAnswerToSummary`, `createExerciseFromAnswer` |
+| Repetition | `today` | `submitAttempt` |
+| Exercise | | `updateExercise`, `deleteExercise`, `regenerateExercise`, `toggleExerciseSaved` |
+| Mistakes and saved | `mistakes`, `savedExercises` | |
+
+## Decisions
+
+- **Code-first:** the schema is generated from TypeScript classes in Nest.js. The frontend generates its types from the schema.
+- **Long generation:** a mutation returns the topic with the status `generating` at once, and the frontend polls. No subscriptions yet.
+- **Chat:** step A returns the whole answer at once. Streaming comes later.
+
+## Submitting an answer
+
+```graphql
+input AttemptResponse @oneOf {
+  quiz: QuizResponse
+  card: CardResponse
+}
+
+input QuizResponse {
+  selectedOptionIds: [ID!]!
+  isHintUsed: Boolean!
+}
+
+input CardResponse {
+  rating: Rating!
+}
+
+type AttemptResult {
+  isCorrect: Boolean!
+  nextDueAt: DateTime!
+  isMistakeOpen: Boolean!
+}
+
+type Mutation {
+  submitAttempt(exerciseId: ID!, response: AttemptResponse!): AttemptResult!
+}
+```
+
+- The mutation is called once, when the showing of an exercise is finished. A quiz sends the **first** choice.
+- The hint, the correct answer and the explanation come with the exercise, so a quiz reacts at once.
+- The server decides `is_correct`, the quiz rating, the FSRS log and the time. The client only says what the user did.
+- Check before the code: Nest.js support for `@oneOf`.

@@ -1,6 +1,6 @@
 # Learning core (v1.0, step A): user flows
 
-**Status:** flows agreed 2026-12-27. Data model, AI graphs, API and screens are not designed yet.
+**Status:** agreed 2026-12-27. See also the [data model](learning-core-data.md), [AI service](learning-core-ai.md), [GraphQL API](learning-core-api.md) and [screens](https://github.com/personal-tutor/personal-ai-tutor-frontend/blob/main/docs/design.md).
 **Extends:** [main design](ai-tutor-design.md).
 
 ## New topic
@@ -16,7 +16,7 @@
 2. The user reads the summary and diagrams, then takes the quiz.
 3. After any finished quiz the subtopic is passed, and its exercises enter repetition.
 
-A simple chat on the subtopic screen answers questions about its material. An answer can be saved to the summary. It has no memory and no search; in the data it is already a session, so step B can extend it.
+A simple chat on the subtopic screen answers questions about its material. An answer can be saved to the summary or turned into an exercise. "Discuss" on a mistake or a saved exercise opens the chat with that exercise as context. The chat has no memory and no search; in the data it is already a session, so step B can extend it.
 
 ## Exercises and repetition
 

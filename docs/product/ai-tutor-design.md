@@ -6,7 +6,7 @@
 This is the main design: the product, the architecture and the backend. Details for one part live with that part:
 
 - [Topics, sessions and memory](topics-sessions-design.md)
-- Learning core: [user flows](learning-core-design.md), [data model](learning-core-data.md) and [AI service](learning-core-ai.md)
+- Learning core: [user flows](learning-core-design.md), [data model](learning-core-data.md), [AI service](learning-core-ai.md) and [GraphQL API](learning-core-api.md)
 - [Ideas for later](future-ideas.md)
 - [Frontend design](https://github.com/personal-tutor/personal-ai-tutor-frontend/blob/main/docs/design.md)
 - [Infrastructure design](https://github.com/personal-tutor/personal-ai-tutor-infrastructure/blob/main/docs/design.md)
