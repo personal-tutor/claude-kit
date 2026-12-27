@@ -23,4 +23,5 @@ GitHub organization: `personal-tutor`. Local clones sit next to this folder.
 - Everything stored in GitHub is in simple English.
 - Shared permission rules live in `settings/permissions.json`. Edit them there, then run `node settings/sync.mjs`. `--check` only reports differences.
 - When a repo is added or removed, update the table and the list in `settings/sync.mjs`.
+- For GitHub (pull requests, issues, project board, repo files) use the GitHub MCP tools, not `gh` commands. Use `gh` only when MCP has no tool for the job, and say why. Use `git` for local work and push.
 - Write the PR description with the template: https://github.com/personal-tutor/.github/blob/main/PULL_REQUEST_TEMPLATE.md

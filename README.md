@@ -15,6 +15,17 @@ Shared Claude Code skills and MCP config.
 
 - Set the `GITHUB_PAT` environment variable. Without it `/mcp` shows `github` as failed.
 
+## Work on the skills here
+
+This repo does not install its own plugin. To use the skills from your local files, link them into `.claude/skills/` (PowerShell, in the repo root):
+
+    New-Item -ItemType Directory -Force .claude\skills
+    Get-ChildItem skills -Directory | Where-Object { -not (Test-Path ".claude\skills\$($_.Name)") } | ForEach-Object {
+      New-Item -ItemType Junction -Path ".claude\skills\$($_.Name)" -Target $_.FullName
+    }
+
+Then start a new session. Run it once per clone, and again after you add a skill. Git ignores `.claude/skills/`.
+
 ## Connect a repo
 
 The commands below need the Claude Code CLI. If `claude` is not found (the VS Code extension does not add it to PATH), type `/plugins` in the extension instead: add `personal-tutor/claude-kit` on the Marketplaces tab, then install `dev-kit` with "Install for this project".
