@@ -5,7 +5,9 @@
 
 This is the main design: the product, the architecture and the backend. Details for one part live with that part:
 
-- [Topics, sessions and memory](topics-sessions-design.md) (draft)
+- [Topics, sessions and memory](topics-sessions-design.md)
+- Learning core: [user flows](learning-core-design.md), [data model](learning-core-data.md), [AI service](learning-core-ai.md) and [GraphQL API](learning-core-api.md)
+- [Ideas for later](future-ideas.md)
 - [Frontend design](https://github.com/personal-tutor/personal-ai-tutor-frontend/blob/main/docs/design.md)
 - [Infrastructure design](https://github.com/personal-tutor/personal-ai-tutor-infrastructure/blob/main/docs/design.md)
 
@@ -26,7 +28,7 @@ What does not work today: lectures skip use cases and unclear points; there is l
 
 ## Constraints
 
-- Running cost (cloud + AI) is at most $5 a month, less is better.
+- Running cost (cloud + AI) is at most $5 a month, less is better. A second, hard limit stops the whole app (see [cost limits](learning-core-design.md#cost-limits)).
 - Every tool, skill, hook, MCP server or plugin is agreed on before it is connected.
 - Used on a computer and an Android phone, in short (5 minute) and long sessions.
 - Learning materials are in Ukrainian, with technical terms in English. A language switch will be discussed later.
@@ -100,9 +102,16 @@ The AI service is private: only Nest.js can call it.
 ## Stages
 
 1. Topics from documentation and own materials, quizzes, repetition, diagrams, "My mistakes", a simple topic map.
-2. Code and architecture exercises, open answers, "Explain it to me", weekly summary.
+2. Code and architecture exercises, open answers, visual exercises (build an algorithm, complete a diagram), tasks from real use cases, "Explain it to me", weekly summary.
 3. Telegram, podcasts, freshness check.
 4. Career module.
+
+Version v1.0 (stage 1) is built in two steps, so that it can be used early:
+
+- **Step A, the learning core:** topic → the user approves sources and plan → summary and cards → quiz → repetition → "My mistakes".
+- **Step B:** sessions, memory, search in sessions, the topic map and the downloadable summary.
+
+The first topic to learn with the app is LangGraph, from its official documentation.
 
 The career module needs its own design first.
 

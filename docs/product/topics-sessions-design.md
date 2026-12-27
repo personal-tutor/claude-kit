@@ -1,6 +1,6 @@
 # Topics, sessions and memory: design
 
-**Status:** draft, waiting for review.
+**Status:** approved 2026-12-27.
 **Extends:** [main design](ai-tutor-design.md).
 
 ## Why
@@ -92,7 +92,9 @@ Deleting a session keeps the study notes, cards and memory that came from it. A 
 - **v1.0:** topics, several sessions in a topic, session cards, search, user and topic memory.
 - **v1.1:** branches, new topic with context, study notes from chosen sessions, topic links.
 
-The v1.0 database schema must allow branches and links to be added without rework.
+v1.0 is built in two steps (see the [main design](ai-tutor-design.md#stages)). Sessions, session cards, search and memory belong to step B.
+
+The v1.0 database schema must allow sessions, branches and links to be added without rework.
 
 ## Left to the implementation
 
