@@ -2,13 +2,15 @@
 
 Shared Claude Code setup for all project repos. Start here when something must be added to every project.
 
+Shared product docs are in `docs/product/`: the [main design](docs/product/ai-tutor-design.md) and the docs next to it. Other repos link to them and do not copy them.
+
 ## Project repos
 
 GitHub organization: `personal-tutor`. Local clones sit next to this folder.
 
 | Repo | What it holds | Stack |
 |---|---|---|
-| `claude-kit` | Shared skills, MCP config, Claude docs (plugin `dev-kit`) | Markdown, JSON |
+| `claude-kit` | Shared skills, MCP config, Claude docs (plugin `dev-kit`), product docs | Markdown, JSON |
 | `personal-ai-tutor-backend` | GraphQL API and AI service (`ai-service/`) | Nest.js, Python, LangGraph |
 | `personal-ai-tutor-frontend` | Web app (PWA) | React, Vite, TypeScript |
 | `personal-ai-tutor-infrastructure` | Cloud setup | Terraform, Google Cloud, Docker |

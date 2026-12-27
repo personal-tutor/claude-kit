@@ -46,7 +46,7 @@ Nothing. Blocks: docker-compose, CI, model routing.
 
 ## Docs
 
-- Design: `docs/superpowers/specs/2026-12-26-ai-tutor-design.md`, sections on the stack and architecture variant B
+- Design: `claude-kit/docs/product/ai-tutor-design.md`, sections on the stack and architecture variant B
 - Contract (created in this task): `docs/contracts/ai-service.md`
 
 ## Learning notes

@@ -54,5 +54,5 @@ Figma: not ready yet. Use a plain neutral layout with no custom visual style.
 
 ## Docs
 
-- Design: `docs/superpowers/specs/2026-12-26-ai-tutor-design.md` in the backend repo, the stack section
+- Design: `claude-kit/docs/product/ai-tutor-design.md`, the stack section
 - API contract: the GraphQL schema from the backend
