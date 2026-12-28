@@ -62,6 +62,14 @@ jobs:
             Return a short summary of the change and your findings.
             For each finding, give the line number in the file itself, not in pr.diff.
             Open the file with Read to get the number.
+          # The model reads only the repo, and not .git, where the action keeps a token.
+          settings: |
+            {
+              "permissions": {
+                "blockReadsOutsideWorkingDirectories": true,
+                "deny": ["Read(./**/.git/**)"]
+              }
+            }
           claude_args: |
             --permission-mode dontAsk
             --strict-mcp-config
@@ -73,7 +81,7 @@ jobs:
         if: failure()
         env:
           EXECUTION_FILE: ${{ steps.claude.outputs.execution_file }}
-        run: node .review-kit/scripts/review-error.mjs "$EXECUTION_FILE"
+        run: node .review-kit/scripts/review/error.mjs "$EXECUTION_FILE"
 
   comment:
     name: Comment
@@ -99,4 +107,4 @@ jobs:
           DIFF_FILE: pr.diff
         run: |
           gh pr diff "$PR_NUMBER" --repo "$REPO" > "$DIFF_FILE"
-          node scripts/review-comment.mjs
+          node scripts/review/post.mjs

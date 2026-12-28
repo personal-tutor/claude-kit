@@ -4,7 +4,7 @@ import { join } from 'node:path';
 import { test } from 'node:test';
 
 const read = (path) =>
-  readFileSync(join(import.meta.dirname, '..', path), 'utf8');
+  readFileSync(join(import.meta.dirname, '..', '..', path), 'utf8');
 const workflow = read('.github/workflows/claude-review.yml');
 
 test('the model can use only the allowed tools and no project MCP servers', () => {
@@ -18,7 +18,7 @@ test('the review job reads the head commit, the same one the comments use', () =
 
 test('a failed review prints the reason', () => {
   assert.match(workflow, /if: failure\(\)/);
-  assert.match(workflow, /review-error\.mjs/);
+  assert.match(workflow, /review\/error\.mjs/);
 });
 
 test('release tags of the review cannot be moved', () => {
@@ -33,4 +33,9 @@ test('the release steps change kit_ref before the tag', () => {
 
 test('the prompt asks for line numbers of the file, not of the diff', () => {
   assert.match(workflow, /line number in the file itself, not in pr\.diff/);
+});
+
+test('the model cannot read outside the repo or inside .git', () => {
+  assert.match(workflow, /"blockReadsOutsideWorkingDirectories": true/);
+  assert.match(workflow, /"Read\(\.\/\*\*\/\.git\/\*\*\)"/);
 });

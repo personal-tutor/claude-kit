@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { failureReason } from './review-error.mjs';
+import { failureReason } from './error.mjs';
 
 test('failureReason returns the error text of the last result', () => {
   const log = [

@@ -1,9 +1,9 @@
 // Prints why the Claude review failed. The action hides this text from the log.
-//   node review-error.mjs <execution file>
+//   node error.mjs <execution file>
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
-import { redact } from './review-comment.mjs';
+import { redact } from './redact.mjs';
 
 export function failureReason(log) {
   const last = log.findLast((message) => message.type === 'result');
