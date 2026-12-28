@@ -62,6 +62,7 @@ jobs:
             Return a short summary of the change and your findings.
             For each finding, give the line number in the file itself, not in pr.diff.
             Open the file with Read to get the number.
+            Give the file as a path relative to the repository root, as in pr.diff.
           # The model reads only the repo, and not .git, where the action keeps a token.
           settings: |
             {

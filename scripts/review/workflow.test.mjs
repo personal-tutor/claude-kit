@@ -39,3 +39,7 @@ test('the model cannot read outside the repo or inside .git', () => {
   assert.match(workflow, /"blockReadsOutsideWorkingDirectories": true/);
   assert.match(workflow, /"Read\(\.\/\*\*\/\.git\/\*\*\)"/);
 });
+
+test('the prompt asks for paths relative to the repository root', () => {
+  assert.match(workflow, /path relative to the repository root, as in pr\.diff/);
+});
