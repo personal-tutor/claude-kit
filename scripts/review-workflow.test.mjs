@@ -30,3 +30,7 @@ test('the release steps change kit_ref before the tag', () => {
   const release = readme.slice(readme.indexOf('To release a change'));
   assert.ok(release.indexOf('kit_ref') < release.indexOf('create the tag'));
 });
+
+test('the prompt asks for line numbers of the file, not of the diff', () => {
+  assert.match(workflow, /line number in the file itself, not in pr\.diff/);
+});
