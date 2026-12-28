@@ -8,7 +8,7 @@
 | Screen | Queries | Mutations |
 |---|---|---|
 | Topics | `topics`, `topic(id)` | `createTopic`, `updatePlan`, `approvePlan`, `archiveTopic`, `deleteTopic` |
-| Subtopic and chat | `subtopic(id)` | `askQuestion` (with an optional exercise as context), `saveAnswerToSummary`, `createExerciseFromAnswer` |
+| Subtopic and chat | `subtopic(id)` | `generateSubtopic`, `askQuestion` (with an optional exercise as context), `saveAnswerToSummary`, `createExerciseFromAnswer` |
 | Repetition | `today` | `submitAttempt` |
 | Exercise | | `updateExercise`, `deleteExercise`, `regenerateExercise`, `toggleExerciseSaved` |
 | Mistakes and saved | `mistakes`, `savedExercises` | |
@@ -19,6 +19,8 @@
 
 - **Code-first:** the schema is generated from TypeScript classes in Nest.js. The frontend generates its types from the schema.
 - **Long generation:** a mutation returns the topic with the status `generating` at once, and the frontend polls. No subscriptions yet.
+- **Editing a plan:** `updatePlan` also works on an approved topic. A new subtopic is saved as not started.
+- **Generation on demand:** `generateSubtopic` generates a subtopic that is ahead of the queue. It is refused when the monthly limit is reached.
 - **Chat:** step A returns the whole answer at once. Streaming comes later.
 
 ## Submitting an answer
