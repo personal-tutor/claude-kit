@@ -10,6 +10,8 @@
 
 **Spec:** https://github.com/personal-tutor/personal-ai-tutor-backend/issues/6
 
+**Changed during the work:** the script is split into `scripts/review/` (entry: `post.mjs`, tests next to each module). The file names below are the first version.
+
 ## Global Constraints
 
 - Everything stored in GitHub is in simple English. All repos are public.

@@ -9,7 +9,8 @@ export function failureReason(log) {
   const last = log.findLast((message) => message.type === 'result');
   // The answer of a successful run is not printed: the log is public.
   if (!last?.is_error) return 'Claude reported no error text.';
-  return redact(last.errors?.join('\n') || last.result || last.subtype);
+  const text = last.errors?.join('\n') || last.result || last.subtype;
+  return redact(text || 'Unknown error.');
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {

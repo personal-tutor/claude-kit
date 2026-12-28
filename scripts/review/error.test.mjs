@@ -22,3 +22,8 @@ test('failureReason never prints the answer of a successful run', () => {
   const log = [{ type: 'result', is_error: false, result: 'the review' }];
   assert.doesNotMatch(failureReason(log), /the review/);
 });
+
+test('failureReason has a text when the error carries none', () => {
+  const log = [{ type: 'result', is_error: true }];
+  assert.equal(failureReason(log), 'Unknown error.');
+});
