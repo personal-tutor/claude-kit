@@ -9,10 +9,11 @@
 2. The app searches for official documentation.
 3. The app proposes sources and a plan: an ordered list of subtopics, grouped into a few sections.
 4. The user removes, adds and reorders items, then approves. Known subtopics are removed here; the starting test comes in step B.
+5. The plan can be edited after approval too. Removing a passed subtopic warns first, because its exercises are deleted with it. If the sources do not cover a new subtopic, the agent looks for more official documentation and the user confirms it before generation.
 
 ## Learning a subtopic
 
-1. Content is generated for the current and the next subtopic only. The code must allow the way of running to be replaced (for example with a batch API).
+1. Content is generated for the current and the next subtopic only. The code must allow the way of running to be replaced (for example with a batch API). A subtopic ahead of the queue is not generated when it is opened: the user starts it with a button, and the queue does not change.
 2. The user reads the summary and diagrams, then takes the quiz.
 3. After any finished quiz the subtopic is passed, and its exercises enter repetition.
 
