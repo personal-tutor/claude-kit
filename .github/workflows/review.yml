@@ -1,0 +1,16 @@
+name: Claude review
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+
+jobs:
+  review:
+    permissions:
+      contents: read
+      pull-requests: write
+    # Pilot: use @review-v1 without "with" after the tag exists.
+    uses: personal-tutor/claude-kit/.github/workflows/claude-review.yml@feat/6-claude-review
+    with:
+      kit_ref: feat/6-claude-review
+    secrets: inherit
