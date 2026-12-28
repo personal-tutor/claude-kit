@@ -7,7 +7,7 @@
 
 | Screen | Queries | Mutations |
 |---|---|---|
-| Topics | `topics`, `topic(id)` | `createTopic`, `updatePlan`, `approvePlan`, `archiveTopic`, `deleteTopic` |
+| Topics | `topics`, `archivedTopics`, `topic(id)` | `createTopic`, `updatePlan`, `approvePlan`, `archiveTopic`, `restoreTopic`, `deleteTopic` |
 | Subtopic and chat | `subtopic(id)` | `generateSubtopic`, `askQuestion` (with an optional exercise as context), `saveAnswerToSummary`, `createExerciseFromAnswer` |
 | Repetition | `today` | `submitAttempt` |
 | Exercise | | `updateExercise`, `deleteExercise`, `regenerateExercise`, `toggleExerciseSaved` |

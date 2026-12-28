@@ -85,7 +85,7 @@ Each topic has one living document that grows. A one-off document can also be bu
 
 ## Deleting
 
-Deleting a session keeps the study notes, cards and memory that came from it. A topic can be archived (it leaves reviews) or deleted completely after a warning.
+Deleting a session keeps the study notes, cards and memory that came from it. A topic can be archived (it leaves reviews) or deleted completely after a warning. An archived topic is listed in the archive and can be restored.
 
 ## Versions
 
