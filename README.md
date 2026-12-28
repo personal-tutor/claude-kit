@@ -23,7 +23,11 @@ Claude reviews every pull request and writes one summary comment and inline comm
 - To switch the review off in all repos, set the organization variable `AI_REVIEW` to `off`.
 - Draft pull requests, forks and Dependabot are skipped.
 
-To release a change of the workflow, the rules or the script: after the merge, create a new tag `review-vN` on `main`, then change it in the `review.yml` of each repo and in the `kit_ref` default.
+To release a change of the workflow, the rules or the script:
+
+1. In the same pull request, set the `kit_ref` default to the new `review-vN`.
+2. After the merge, create the tag `review-vN` on `main`.
+3. Change the tag in the `review.yml` of each repo.
 
 ## Before you start
 

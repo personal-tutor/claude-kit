@@ -11,7 +11,7 @@ const BOT = 'github-actions[bot]';
 const SEVERITIES = ['high', 'medium', 'low'];
 
 // The model reads untrusted text and its answer is public.
-const redact = (text) => text.replace(/sk-ant-[\w-]+/g, '[REDACTED]');
+export const redact = (text) => text.replace(/sk-ant-[\w-]+/g, '[REDACTED]');
 
 export function formatComment({ summary, findings }, sha) {
   const list = [...findings]

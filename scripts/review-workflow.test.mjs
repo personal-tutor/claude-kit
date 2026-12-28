@@ -1,0 +1,32 @@
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { test } from 'node:test';
+
+const read = (path) =>
+  readFileSync(join(import.meta.dirname, '..', path), 'utf8');
+const workflow = read('.github/workflows/claude-review.yml');
+
+test('the model can use only the allowed tools and no project MCP servers', () => {
+  assert.match(workflow, /--permission-mode dontAsk/);
+  assert.match(workflow, /--strict-mcp-config/);
+});
+
+test('the review job reads the head commit, the same one the comments use', () => {
+  assert.match(workflow, /ref: \$\{\{ github\.event\.pull_request\.head\.sha \}\}/);
+});
+
+test('a failed review prints the reason', () => {
+  assert.match(workflow, /if: failure\(\)/);
+  assert.match(workflow, /review-error\.mjs/);
+});
+
+test('release tags of the review cannot be moved', () => {
+  assert.match(read('github/rulesets/tags.json'), /refs\/tags\/review-v\*/);
+});
+
+test('the release steps change kit_ref before the tag', () => {
+  const readme = read('README.md');
+  const release = readme.slice(readme.indexOf('To release a change'));
+  assert.ok(release.indexOf('kit_ref') < release.indexOf('create the tag'));
+});
