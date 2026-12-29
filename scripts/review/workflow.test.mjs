@@ -49,3 +49,13 @@ test('this repo calls the released review, not a branch', () => {
   assert.match(caller, /claude-review\.yml@review-v\d+\s/);
   assert.doesNotMatch(caller, /kit_ref/);
 });
+
+test('the caller passes only the Claude token', () => {
+  const caller = read('.github/workflows/review.yml');
+  assert.doesNotMatch(caller, /secrets: inherit/);
+  assert.match(caller, /CLAUDE_CODE_OAUTH_TOKEN: \$\{\{ secrets\.CLAUDE_CODE_OAUTH_TOKEN \}\}/);
+});
+
+test('the shared workflow declares the secret that it takes', () => {
+  assert.match(workflow, /\n    secrets:\r?\n      CLAUDE_CODE_OAUTH_TOKEN:/);
+});
