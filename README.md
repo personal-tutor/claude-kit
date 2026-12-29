@@ -12,6 +12,23 @@ Shared Claude Code skills and MCP config.
 - `lefthook/`: shared git hooks (secret scan and basic checks). Setup: `docs/claude-setup.md`.
 - `.mcp.json`: GitHub MCP server and Context7 (current library docs, no key needed).
 
+## AI review of pull requests
+
+Claude reviews every pull request and writes one summary comment and inline comments. The review does not block the merge.
+
+- `.github/workflows/claude-review.yml`: the shared workflow. Each repo calls it from `.github/workflows/review.yml`.
+- `docs/review-rules.md`: what the review looks for.
+- `scripts/review/`: posts the result (`post.mjs`) and shows why a run failed (`error.mjs`). Tests: `node --test "scripts/review/*.test.mjs"`.
+- Secret `CLAUDE_CODE_OAUTH_TOKEN` (organization): create it with `claude setup-token`.
+- To switch the review off in all repos, set the organization variable `AI_REVIEW` to `off`.
+- Draft pull requests, forks and Dependabot are skipped.
+
+To release a change of the workflow, the rules or the script:
+
+1. In the same pull request, set the `kit_ref` default to the new `review-vN`.
+2. After the merge, create the tag `review-vN` on `main`.
+3. Change the tag in the `review.yml` of each repo.
+
 ## Before you start
 
 - Set the `GITHUB_PAT` environment variable. Without it `/mcp` shows `github` as failed.

@@ -1,0 +1,51 @@
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { test } from 'node:test';
+
+const read = (path) =>
+  readFileSync(join(import.meta.dirname, '..', '..', path), 'utf8');
+const workflow = read('.github/workflows/claude-review.yml');
+
+test('the model can use only the allowed tools and no project MCP servers', () => {
+  assert.match(workflow, /--permission-mode dontAsk/);
+  assert.match(workflow, /--strict-mcp-config/);
+});
+
+test('the review job reads the head commit, the same one the comments use', () => {
+  assert.match(workflow, /ref: \$\{\{ github\.event\.pull_request\.head\.sha \}\}/);
+});
+
+test('a failed review prints the reason', () => {
+  assert.match(workflow, /if: failure\(\)/);
+  assert.match(workflow, /review\/error\.mjs/);
+});
+
+test('release tags of the review cannot be moved', () => {
+  assert.match(read('github/rulesets/tags.json'), /refs\/tags\/review-v\*/);
+});
+
+test('the release steps change kit_ref before the tag', () => {
+  const readme = read('README.md');
+  const release = readme.slice(readme.indexOf('To release a change'));
+  assert.ok(release.indexOf('kit_ref') < release.indexOf('create the tag'));
+});
+
+test('the prompt asks for line numbers of the file, not of the diff', () => {
+  assert.match(workflow, /line number in the file itself, not in pr\.diff/);
+});
+
+test('the model cannot read outside the repo or inside .git', () => {
+  assert.match(workflow, /"blockReadsOutsideWorkingDirectories": true/);
+  assert.match(workflow, /"Read\(\.\/\*\*\/\.git\/\*\*\)"/);
+});
+
+test('the prompt asks for paths relative to the repository root', () => {
+  assert.match(workflow, /path relative to the repository root, as in pr\.diff/);
+});
+
+test('this repo calls the released review, not a branch', () => {
+  const caller = read('.github/workflows/review.yml');
+  assert.match(caller, /claude-review\.yml@review-v\d+\s/);
+  assert.doesNotMatch(caller, /kit_ref/);
+});
