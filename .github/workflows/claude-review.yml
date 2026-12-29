@@ -8,7 +8,11 @@ on:
       kit_ref:
         description: Ref of claude-kit with the review rules and the comment script
         type: string
-        default: review-v1
+        default: review-v2
+    secrets:
+      CLAUDE_CODE_OAUTH_TOKEN:
+        description: Token of the Claude subscription (claude setup-token)
+        required: false
 
 jobs:
   review:
