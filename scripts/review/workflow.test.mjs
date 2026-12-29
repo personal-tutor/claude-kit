@@ -43,3 +43,9 @@ test('the model cannot read outside the repo or inside .git', () => {
 test('the prompt asks for paths relative to the repository root', () => {
   assert.match(workflow, /path relative to the repository root, as in pr\.diff/);
 });
+
+test('this repo calls the released review, not a branch', () => {
+  const caller = read('.github/workflows/review.yml');
+  assert.match(caller, /claude-review\.yml@review-v\d+\s/);
+  assert.doesNotMatch(caller, /kit_ref/);
+});

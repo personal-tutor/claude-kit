@@ -9,8 +9,5 @@ jobs:
     permissions:
       contents: read
       pull-requests: write
-    # Pilot: use @review-v1 without "with" after the tag exists.
-    uses: personal-tutor/claude-kit/.github/workflows/claude-review.yml@feat/6-claude-review
-    with:
-      kit_ref: feat/6-claude-review
+    uses: personal-tutor/claude-kit/.github/workflows/claude-review.yml@review-v1
     secrets: inherit
