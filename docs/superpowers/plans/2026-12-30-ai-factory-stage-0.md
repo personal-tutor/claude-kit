@@ -191,7 +191,7 @@ test('limits are the agreed ones', () => {
 - Consumes: a repo of `factory.json`.
 - Produces:
   - `sessionArgs(allowedMcp: string[], repoMcp: string[], resume?: string): string[]`
-  - As a script: `node start.mjs ticket <repoName> <ref> [stackOnRef]` makes a git worktree for the ticket in `../.factory-worktrees/<repoName>-<number>` (detached at `origin/main` or at `origin/<stackOn branch>`, kept if it exists), runs `claude` with `cwd` set to it and prints `{ outcome: 'pr' | 'stuck' | 'question', pr: string | null, summary: string, decisions: string[], howToCheck: string, question: string | null, sessionId: string | null }`.
+  - As a script: `node start.mjs ticket <repoName> <ref> [stackOnRef]` makes a git worktree for the ticket in `../.factory-worktrees/<repoName>-<number>` (detached at `origin/main` or at `origin/<stackOn branch>`, kept if it exists), runs `claude` with `cwd` set to it and prints `{ outcome: 'pr' | 'stuck' | 'question' | 'stopped', pr: string | null, summary: string, decisions: string[], howToCheck: string, question: string | null, sessionId: string | null }`.
   - `node start.mjs ticket <repoName> <ref> --resume <sessionId>` continues that session with the user's answer from stdin.
 
 The arguments follow `scripts/review/push/claude.mjs`: `-p`, `--output-format json`, `--json-schema`, `--permission-mode auto`, `--permission-prompts none`, and `--settings` with `disabledMcpjsonServers` (the repo servers that are not allowed) and `enabledPlugins` with `"learning-output-style@claude-plugins-official": false`. No `--bare` and no `--setting-sources`: the session must load the project.
@@ -201,7 +201,7 @@ The prompt says:
 | Part | Rules |
 |---|---|
 | Context | This is a factory run of one `Owner: Claude` ticket. Mentor mode does not apply. The rest of `CLAUDE.md` and `CODE_CONVENTIONS.md` applies. |
-| Branch | From fresh `main`, or from the branch of `stackOn`. After that blocker is merged, `git merge origin/main`. Continue a branch that exists. |
+| Branch | From fresh `main`, or from the branch of `stackOn`, which is then also the base of the pull request. After that blocker is merged, `git merge origin/main`. Continue a branch that exists. |
 | Build | Test first. Run every command in `checks`. |
 | Pull request | The shared template, `Closes #N`, a `Decisions` section, and `How it was checked` with steps the user can follow by hand. |
 | Review | Wait for CI and the Claude review. Fix every `high`. Decide about `medium` and `low`. Answer each comment of the reviewer. Resolve its thread after a fix or with a reason, never a `high` without a fix. Never resolve a thread of the user. |
@@ -230,7 +230,7 @@ test('the learning style is off and the project is loaded', () => {
 `valueOf(args, flag)` returns the item after the flag.
 
 - [ ] **Step 2:** Run `node --test "skills/factory/*.test.mjs"`. Expected: FAIL, module not found.
-- [ ] **Step 3:** Write the script and the prompt. A session that fails or gives no structured result is `stuck`.
+- [ ] **Step 3:** Write the script and the prompt. Only the session itself says `stuck`. When `claude` cannot run or gives no structured result (usage limit, error), the outcome is `stopped`, with the error in `summary`.
 - [ ] **Step 4:** Run the tests again. Expected: all pass.
 - [ ] **Step 5:** Commit `feat: run one ticket in its repo`.
 
@@ -257,6 +257,8 @@ The skill says, in this order:
 | `pr` | Move the ticket to `In review`. |
 | `stuck` | Comment on the issue what failed, add the label `stuck`, move it to `Backlog`, take the next one. The user removes the label when the ticket may run again. |
 | `question` | Comment the question and the session ID on the issue, add `stuck`, move it to `Backlog`. Ask the user in the chat without waiting, and take the next ticket. |
+| `stopped` | End the run and report the error. The ticket stays `In progress`, so the next run resumes it. |
+| Stacked | At the start and after each ticket: for each pull request whose base is the branch of a merged pull request, set the base to `main` and run `start.mjs ticket` again, which merges `origin/main`. |
 | Answer | When the user answers: remove `stuck`, move the ticket to `In progress` and run `start.mjs ticket --resume` before the next new ticket. |
 | Drafts | When fewer than 3 `Claude` tickets are Ready, draft up to 5 with `writing-tickets`. The user approves them. |
 | Loop and end | Read the board again after each ticket. At the end report: finished features and how to check them, decisions, stuck tickets, why the run stopped. |
