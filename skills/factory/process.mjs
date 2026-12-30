@@ -7,7 +7,8 @@ const windows = process.platform === 'win32';
 const DRAIN_MS = 5000;
 
 // The program must still run: the tree is found through it.
-// Limit on Windows: a process whose own parent has already ended is not found.
+// Limits: on Windows a process whose own parent has already ended is not found,
+// elsewhere a process that made a group of its own.
 function killTree(pid) {
   if (windows) spawnSync('taskkill', ['/pid', String(pid), '/T', '/F']);
   else {
