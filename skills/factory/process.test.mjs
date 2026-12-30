@@ -55,3 +55,21 @@ test('a child that stays after the end does not hold the run', async () => {
   assert.deepEqual([run.stdout, run.error], ['done', undefined]);
   process.kill(Number(readFileSync(file, 'utf8')));
 });
+
+test('a signal to the factory also ends the process tree', async () => {
+  const file = pidFile();
+  const session = withChild(file, 'setTimeout(() => {}, 30000);', 'ignore');
+  // A factory of its own, because it exits on the signal.
+  const factory = `
+    import { existsSync, readFileSync } from 'node:fs';
+    import { runProcess } from ${JSON.stringify(new URL('./process.mjs', import.meta.url).href)};
+    runProcess(process.execPath, ['-e', ${JSON.stringify(session)}], { env: process.env, input: '', timeout: 30000 });
+    const ready = () => existsSync(${JSON.stringify(file)}) && readFileSync(${JSON.stringify(file)}, 'utf8');
+    setInterval(() => ready() && process.emit('SIGINT'), 100);
+  `;
+  const ended = await runProcess(process.execPath, ['--input-type=module', '-e', factory], { env: process.env, input: '', timeout: 20_000 });
+  assert.equal(ended.error, undefined);
+  const pid = Number(readFileSync(file, 'utf8'));
+  for (let i = 0; i < 50 && alive(pid); i += 1) await sleep(100);
+  assert.equal(alive(pid), false);
+});

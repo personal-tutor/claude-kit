@@ -7,10 +7,19 @@ const windows = process.platform === 'win32';
 const DRAIN_MS = 5000;
 
 // The program must still run: the tree is found through it.
+// Limit on Windows: a process whose own parent has already ended is not found.
 function killTree(pid) {
   if (windows) spawnSync('taskkill', ['/pid', String(pid), '/T', '/F']);
-  else process.kill(-pid, 'SIGKILL');
+  else {
+    try {
+      process.kill(-pid, 'SIGKILL');
+    } catch {
+      // The group has ended.
+    }
+  }
 }
+
+const SIGNALS = ['SIGINT', 'SIGTERM', 'SIGHUP'];
 
 export function runProcess(command, args, { cwd, env, input, timeout }) {
   return new Promise((done) => {
@@ -22,11 +31,18 @@ export function runProcess(command, args, { cwd, env, input, timeout }) {
     const finish = () => {
       clearTimeout(limit);
       clearTimeout(drain);
+      for (const signal of SIGNALS) process.off(signal, stop);
       // A process that stays can hold the pipes open.
       child.stdout.destroy();
       child.stderr.destroy();
       done({ ...output, error });
     };
+    // The group of its own does not get the signal that stops the factory.
+    const stop = () => {
+      killTree(child.pid);
+      process.exit(130);
+    };
+    for (const signal of SIGNALS) process.on(signal, stop);
     const limit = setTimeout(() => {
       error = new Error(`spawn ${command} ETIMEDOUT`);
       killTree(child.pid);
