@@ -57,6 +57,14 @@ test('the copies of main are written only by the start script', () => {
   assert.ok(permissions.deny.includes('Edit(~/projects/.factory-mirrors/**)'));
 });
 
+test('the Edit tool cannot change user files that run outside the sandbox', () => {
+  const files = ['~/.claude/settings.json', '~/.claude/settings.local.json', '~/.claude/CLAUDE.md'];
+  const folders = ['~/.claude/plugins/**', '~/.claude/skills/**'];
+  for (const path of [...files, ...folders, '~/.bashrc', '~/.profile', '~/.gitconfig', '~/.factory-env']) {
+    assert.ok(permissions.deny.includes(`Edit(${path})`), path);
+  }
+});
+
 test('the network is a list of exact hosts', () => {
   assert.equal(sandbox.network.strictAllowlist, true);
   for (const domain of sandbox.network.allowedDomains) assert.doesNotMatch(domain, /\*/);
