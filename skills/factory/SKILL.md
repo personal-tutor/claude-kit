@@ -41,7 +41,7 @@ At the start and after each ticket, run `git -C <repo path> fetch origin`, then 
 Take, in this order: a ticket with an answer from the user, a stacked pull request, then `next`.
 
 1. Set `started` in the state file, then move it to `In progress`: `projects_write`, `update_project_item` with the `item_id` and `updated_field: {"id": <statusField>, "value": "<option id>"}`. The field name form fails.
-2. Run in the background and wait:
+2. Run in the background and wait. Remove a sent `answer` and its `question` from the state file, so they are not sent again:
    - `node <this folder>/start.mjs ticket <repo name> <ref> [branch of stackOn]`
    - with a saved session and answer: `node <this folder>/start.mjs ticket <repo name> <ref> --resume <sessionId>`, the answer on stdin.
 3. Save `sessionId` in the state file.
@@ -53,8 +53,8 @@ Take, in this order: a ticket with an answer from the user, a stacked pull reque
 | `outcome` | Do |
 |---|---|
 | `pr` | Move the ticket to `In review`. Clear its entry in the state file. |
-| `stuck` | Comment a short summary of what failed, passed through `redact` of `scripts/review/redact.mjs` and without local paths or raw output. Add the label `stuck`, move to `Backlog`. |
-| `question` | Save the question. Comment it on the issue, add `stuck`, move to `Backlog`. Ask the user in the chat, do not wait, take the next ticket. |
+| `stuck` | Clear `question` and `answer`. Comment a short summary of what failed, passed through `redact` of `scripts/review/redact.mjs` and without local paths or raw output. Add the label `stuck`, move to `Backlog`. |
+| `question` | Save the new question and clear the old `answer`. Comment the question on the issue with the same rules as for `stuck`, add `stuck`, move to `Backlog`. Ask the user in the chat, do not wait, take the next ticket. |
 | `stopped` | Keep the ticket `In progress`, save the error in the state file, end the run and report it. |
 
 When a ticket may run again, the user removes `stuck` and moves it to `Ready`.

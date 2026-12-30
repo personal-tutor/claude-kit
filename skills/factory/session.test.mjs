@@ -5,7 +5,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
 
-import { ensureWorktree, readResult, sessionArgs, sessionEnv } from './session.mjs';
+import { ensureWorktree, readResult, runTicket, sessionArgs, sessionEnv } from './session.mjs';
 
 const valueOf = (args, flag) => args[args.indexOf(flag) + 1];
 const settingsOf = (args) => JSON.parse(valueOf(args, '--settings'));
@@ -85,4 +85,38 @@ test('a set path and a system without Git Bash are left alone', () => {
   const set = { CLAUDE_CODE_GIT_BASH_PATH: 'x' };
   assert.deepEqual(sessionEnv(set, '/usr/lib/git-core'), set);
   assert.deepEqual(sessionEnv({}, '/usr/lib/git-core'), {});
+});
+
+function fakeRun(options) {
+  const { root } = cloneWithOrigin();
+  const calls = [];
+  const config = { limits: { tries: 3 }, repos: [{ name: 'x', path: '.', mcp: [], checks: ['pnpm test'] }] };
+  const result = runTicket({
+    root: join(root, 'clone'),
+    config,
+    repoName: 'x',
+    ref: 'o/x#7',
+    run: (...call) => (calls.push(call), { stdout: '' }),
+    ...options,
+  });
+  const [, args, { cwd, input }] = calls[0];
+  return { root, result, args, cwd, input };
+}
+
+test('a new session gets the ticket, the base and the checks in its worktree', () => {
+  const { root, cwd, input, result } = fakeRun({});
+  assert.equal(cwd, join(root, '.factory-worktrees', 'x-7'));
+  assert.match(input, /Ticket: o\/x#7\n\nBase branch: main\n\nTries: 3\n\nChecks:\n- pnpm test/);
+  assert.equal(result.outcome, 'stopped');
+});
+
+test('a resumed session gets only the answer', () => {
+  const { args, input } = fakeRun({ resume: 'abc', answer: 'yes' });
+  assert.equal(valueOf(args, '--resume'), 'abc');
+  assert.match(input, /yes/);
+  assert.doesNotMatch(input, /Ticket:/);
+});
+
+test('a repo that is not in the config is refused', () => {
+  assert.throws(() => fakeRun({ repoName: 'infra' }), /not in factory\.json/);
 });

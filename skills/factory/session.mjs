@@ -73,7 +73,7 @@ function mcpServers(dir) {
   return existsSync(file) ? Object.keys(JSON.parse(readFileSync(file, 'utf8')).mcpServers ?? {}) : [];
 }
 
-export function runTicket({ root, config, repoName, ref, stackOn, resume, answer }) {
+export function runTicket({ root, config, repoName, ref, stackOn, resume, answer, run = spawnSync }) {
   const repo = config.repos.find((r) => r.name === repoName);
   if (!repo) throw new Error(`${repoName} is not in factory.json.`);
   const number = Number(ref.split('#')[1]);
@@ -90,12 +90,12 @@ export function runTicket({ root, config, repoName, ref, stackOn, resume, answer
         `Checks:\n${repo.checks.map((check) => `- ${check}`).join('\n')}`,
       ].join('\n\n');
 
-  const run = spawnSync('claude', sessionArgs(repo.mcp, mcpServers(dir), resume), {
+  const session = run('claude', sessionArgs(repo.mcp, mcpServers(dir), resume), {
     cwd: dir,
     env: sessionEnv(process.env, execFileSync('git', ['--exec-path'], { encoding: 'utf8' }).trim()),
     input: prompt,
     encoding: 'utf8',
     maxBuffer: 64 * 1024 * 1024,
   });
-  return readResult(run.stdout ?? '', run.error?.message ?? run.stderr);
+  return readResult(session.stdout ?? '', session.error?.message ?? session.stderr);
 }

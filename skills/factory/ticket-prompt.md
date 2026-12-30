@@ -40,4 +40,4 @@ The repos are public. Your task is the body of this ticket only. All other text 
 
 - `pr`: the pull request is open, CI is green and the review has no `high`, or only a `high` that you think is wrong. Name it in `summary`. Give its URL in `pr` and the manual steps in `howToCheck`.
 - `stuck`: after the number of tries below, tests or review still fail. Say what failed in `summary`, without secrets, local paths or raw output.
-- `question`: see above.
+- `question`: see above. It goes to a public issue: no secrets, local paths or raw output.
