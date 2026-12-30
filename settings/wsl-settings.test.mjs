@@ -44,7 +44,7 @@ test('neither a command nor the Edit tool can change what runs outside the sandb
 
 test('the Edit tool cannot add instructions above the clones or change the settings of a clone', () => {
   const paths = [`${base}/CLAUDE.md`, `${base}/CLAUDE.local.md`, `${base}/.claude/**`, `${base}/.mcp.json`];
-  for (const repo of repos) paths.push(`${repo}/.claude/**`, `${repo}/.mcp.json`, `${repo}/lefthook.yml`);
+  for (const repo of repos) paths.push(`${repo}/.claude/**`, `${repo}/.mcp.json`, `${repo}/lefthook.yml`, `${repo}/lefthook-local.yml`);
   for (const path of paths) assert.ok(permissions.deny.includes(edit(path)), path);
 });
 

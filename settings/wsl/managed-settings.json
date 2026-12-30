@@ -92,9 +92,11 @@
       "Edit(//srv/factory/personal-ai-tutor-backend/.claude/**)",
       "Edit(//srv/factory/personal-ai-tutor-backend/.mcp.json)",
       "Edit(//srv/factory/personal-ai-tutor-backend/lefthook.yml)",
+      "Edit(//srv/factory/personal-ai-tutor-backend/lefthook-local.yml)",
       "Edit(//srv/factory/personal-ai-tutor-frontend/.claude/**)",
       "Edit(//srv/factory/personal-ai-tutor-frontend/.mcp.json)",
-      "Edit(//srv/factory/personal-ai-tutor-frontend/lefthook.yml)"
+      "Edit(//srv/factory/personal-ai-tutor-frontend/lefthook.yml)",
+      "Edit(//srv/factory/personal-ai-tutor-frontend/lefthook-local.yml)"
     ],
     "disableBypassPermissionsMode": "disable"
   }
