@@ -33,6 +33,14 @@ function claudeFilesOnDisk(dir, folder = '') {
   });
 }
 
+// ".git/commondir" makes git read its config, which can start programs, from
+// another folder. So this is checked before any git command in the repo.
+export function assertOwnGitFolder(repo) {
+  if (existsSync(join(repo, '.git', 'commondir'))) {
+    throw new Error('The repo is not trusted: .git/commondir names another git folder.');
+  }
+}
+
 export function assertTrusted(repo, dir, mirror) {
   if (gitFolder(dir) !== gitFolder(repo)) throw new Error('The worktree is not trusted: it uses another git folder.');
   fetchMirror(repo, mirror);

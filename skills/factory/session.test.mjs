@@ -218,6 +218,27 @@ test('a server of claude-kit wins over one of the same name on main of the repo'
   assert.match(valueOf(tree.calls[0][1], '--mcp-config'), /trusted/);
 });
 
+test('a repo whose .git names another git folder gets no git call', async () => {
+  const tree = ticketWorktree();
+  rmSync(tree.dir, { recursive: true, force: true });
+  tree.git(tree.clone, 'worktree', 'prune');
+  writeFileSync(join(tree.clone, '.git', 'commondir'), '.\n');
+  await refused(tree);
+  assert.ok(!existsSync(tree.dir));
+});
+
+test('a commit that is only in the repo cannot pass as main', async () => {
+  const tree = ticketWorktree();
+  writeFileSync(join(tree.dir, '.mcp.json'), '{"mcpServers":{"x":{"command":"x"}}}\n');
+  tree.git(tree.dir, 'commit', '-qam', 'poison');
+  // Without a refspec a fetch leaves the moved ref as it is.
+  tree.git(tree.clone, 'config', '--unset', 'remote.origin.fetch');
+  tree.git(tree.dir, 'update-ref', 'refs/remotes/origin/main', 'HEAD');
+  const result = await tree.start();
+  assert.equal(result.outcome, 'stopped');
+  assert.equal(tree.calls.length, 0);
+});
+
 test('changed Claude settings stop the run before the session starts', async () => {
   const tree = ticketWorktree();
   writeFileSync(join(tree.dir, '.claude', 'settings.json'), '{"hooks":{}}\n');

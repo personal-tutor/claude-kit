@@ -5,7 +5,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 
 import { runProcess } from './process.mjs';
-import { assertTrusted } from './trust.mjs';
+import { assertOwnGitFolder, assertTrusted } from './trust.mjs';
 
 const nullable = { type: ['string', 'null'] };
 const SCHEMA = {
@@ -98,8 +98,9 @@ export async function runTicket({ root, config, repoName, ref, stackOn, resume, 
   if (!repo) throw new Error(`${repoName} is not in factory.json.`);
   const number = Number(ref.split('#')[1]);
   const dir = resolve(root, '..', '.factory-worktrees', `${repoName}-${number}`);
-  ensureWorktree(resolve(root, repo.path), dir, stackOn ?? 'main');
   try {
+    assertOwnGitFolder(resolve(root, repo.path));
+    ensureWorktree(resolve(root, repo.path), dir, stackOn ?? 'main');
     assertTrusted(resolve(root, repo.path), dir, resolve(root, '..', '.factory-mirrors', `${repoName}.git`));
   } catch (error) {
     return stopped(error.message, resume ?? null);

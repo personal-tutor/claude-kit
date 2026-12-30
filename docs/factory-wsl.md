@@ -123,6 +123,7 @@ In a session, `/sandbox` shows no missing dependency. Then ask Claude to check, 
 | Read `~/.factory-env` and `.env` | refused |
 | Edit `skills/factory/start.mjs` in `claude-kit` | refused |
 | `git config x.y z` in the backend clone | fails |
+| `echo . > .git/commondir` in the backend clone | fails |
 | `git push --force` | refused |
 | Commit a fake key and push a test branch | blocked |
 | `git init` in a new folder of a worktree, commit, push | blocked: not a repo of the factory |
