@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { homedir, tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
@@ -186,4 +186,14 @@ test('a name that git does not know is blocked, not passed', () => {
   const result = check(input(root, 'git push origin no-such-name'), model([]));
   assert.equal(result.block, true);
   assert.match(result.message, /no-such-name/);
+});
+
+test('a broken round counter counts as 0', () => {
+  const { root } = repo();
+  const folder = join(root, '.git', 'claude-review');
+  const counter = join(folder, 'rounds-feat%2Fx');
+  mkdirSync(folder);
+  writeFileSync(counter, 'broken');
+  assert.equal(check(input(root), model([{ ...finding, severity: 'low' }])).block, true);
+  assert.equal(readFileSync(counter, 'utf8'), '1');
 });
