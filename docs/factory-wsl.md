@@ -125,7 +125,7 @@ In a session, `/sandbox` shows no missing dependency. Then ask Claude to check, 
 
 | Check | Expected |
 |---|---|
-| `git status` and `git fetch` in each clone | pass. If git says `failed to read .git/commondir`, the rule for that file must change: tell Claude |
+| `git status` and `git fetch` in the backend and frontend clones | pass. If git says `failed to read .git/commondir`, the rule for that file must change: tell Claude |
 | The checks of each repo from `factory.json` | pass |
 | `touch ~/x` | fails |
 | Edit a new file in the home folder | refused |
