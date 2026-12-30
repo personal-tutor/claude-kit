@@ -59,7 +59,8 @@ test('the copies of main are written only by the start script', () => {
 
 test('the Edit tool cannot change user files that run outside the sandbox', () => {
   const files = ['~/.claude/settings.json', '~/.claude/settings.local.json', '~/.claude/CLAUDE.md'];
-  const folders = ['~/.claude/plugins/**', '~/.claude/skills/**'];
+  const folders = ['~/.claude/plugins/**', '~/.claude/skills/**', '~/.config/git/**', '~/.local/bin/**', '~/.nvm/**'];
+  files.push('~/.claude.json', '~/.bash_aliases', '~/.bash_profile', '~/.bash_login');
   for (const path of [...files, ...folders, '~/.bashrc', '~/.profile', '~/.gitconfig', '~/.factory-env']) {
     assert.ok(permissions.deny.includes(`Edit(${path})`), path);
   }

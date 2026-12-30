@@ -5,8 +5,9 @@ import { existsSync, lstatSync, readdirSync, realpathSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 
 // What Claude Code runs or obeys: in the folder where it starts and, for skills, deeper.
-// Known gap: CLAUDE.md is not checked, because a ticket can change it. It can only
-// instruct a session, and the sandbox still holds that session.
+// Known gap: CLAUDE.md is not checked, because a ticket can change it. A session
+// that obeys a bad one has its shell commands in the sandbox, but it can still use
+// the GitHub MCP server with the token, and the Edit tool.
 const isClaudeFile = (path) => path === '.mcp.json' || /(^|\/)(\.claude(\/|$)|CLAUDE\.local\.md$)/.test(path);
 // Installed packages can bring such files, and a session does not work in them.
 const SKIPPED = new Set(['.git', 'node_modules']);
