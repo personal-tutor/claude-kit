@@ -106,7 +106,7 @@ The Claude review check of pull request A cannot start, because the tag `review-
 
 Rules of `pickNext`, in this order:
 
-1. An open `Owner: Claude` ticket in `In progress` is next, with `resume: true`. Its `stackOn` is set by rule 4, so a resumed stacked ticket keeps its base.
+1. An open `Owner: Claude` ticket in `In progress` is next, with `resume: true`. Its `stackOn` is set by rule 4, so a resumed stacked ticket keeps its base. A ticket in `In progress` that fails rule 4 is not resumed: it goes to `skipped`, and the next rules apply.
 2. A feature is the parent issue, or the ticket itself without a parent. It waits when it has open sub-tickets and all of them are `In review`. When `waiting >= limit`, `next` is `null`.
 3. A candidate is open, `Ready`, `Owner: Claude`, has a `Depends on` section and no `stuck` label.
 4. Each blocker is closed. One blocker may be open if it is `In review` and has the same parent (not `null`): it becomes `stackOn`.
@@ -127,6 +127,7 @@ Rules of `pickNext`, in this order:
 | two tickets block each other | `#1` and `#2` | `next === null`, both in `skipped` |
 | resume first | one `In progress` and one `Urgent` Ready | the first, `resume: true` |
 | resume keeps the base | `In progress` ticket whose blocker is `In review`, same parent | `resume: true`, `stackOn` is the blocker |
+| blocked resume | `In progress` ticket whose blocker is in `Backlog` | in `skipped`, another ticket is next |
 | stack inside a feature | blocker `In review`, same parent | `stackOn` is the blocker |
 | no stack across features | blocker `In review`, other parent | skipped |
 | limit | 4 features with all open tickets `In review`, limit 4 | `next === null`, `waiting === 4` |
@@ -263,7 +264,7 @@ The skill says, in this order:
 | `question` | Comment the question and the session ID on the issue, add `stuck`, move it to `Backlog`. Ask the user in the chat without waiting, and take the next ticket. |
 | `stopped` | End the run and report the error. The ticket stays `In progress`, so the next run resumes it. |
 | Stacked | At the start and after each ticket: find each open factory pull request, without the `stuck` label on its ticket, whose blocker is merged and whose branch still lacks that merge commit of `main`. Set its base to `main` if needed, move the ticket to `In progress` and run `start.mjs ticket`, which merges `origin/main`. A stopped run is then resumed by the next one. |
-| Repeated stop | When a run is `stopped` for another reason than the usage limit, comment the error on the issue. After 3 such comments treat the ticket as `stuck`. |
+| Repeated stop | When a run is `stopped` for another reason than the usage limit, comment the error on the issue. After 3 such comments since the last successful run or the last removal of `stuck`, treat the ticket as `stuck`. |
 | Answer | When the user answers: remove `stuck`, move the ticket to `In progress` and run `start.mjs ticket --resume` before the next new ticket. |
 | Drafts | When fewer than 3 `Claude` tickets are Ready, draft up to 5 with `writing-tickets`. The user approves them. |
 | Loop and end | Read the board again after each ticket. At the end report: finished features and how to check them, decisions, stuck tickets, why the run stopped. |
