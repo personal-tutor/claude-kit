@@ -8,7 +8,7 @@ on:
       kit_ref:
         description: Ref of claude-kit with the review rules and the comment script
         type: string
-        default: review-v2
+        default: review-v3
     secrets:
       CLAUDE_CODE_OAUTH_TOKEN:
         description: Token of the Claude subscription (claude setup-token)
@@ -76,6 +76,7 @@ jobs:
               }
             }
           claude_args: |
+            --model opus
             --permission-mode dontAsk
             --strict-mcp-config
             --json-schema '{"type":"object","properties":{"summary":{"type":"string"},"findings":{"type":"array","items":{"type":"object","properties":{"severity":{"enum":["high","medium","low"]},"file":{"type":"string"},"line":{"type":"integer"},"text":{"type":"string"}},"required":["severity","file","text"]}}},"required":["summary","findings"]}'

@@ -38,12 +38,20 @@ export function publish(env, api = github) {
     commentableLines(readFileSync(DIFF_FILE, 'utf8')),
   );
   // New comments go first: if one is refused, the old ones are still there.
+  const refused = [];
   for (const comment of toPost) {
-    api.send('POST', `${pulls}/${PR_NUMBER}/comments`, {
-      ...comment,
-      commit_id: HEAD_SHA,
-      side: 'RIGHT',
-    });
+    try {
+      api.send('POST', `${pulls}/${PR_NUMBER}/comments`, {
+        ...comment,
+        commit_id: HEAD_SHA,
+        side: 'RIGHT',
+      });
+    } catch (error) {
+      refused.push(`${comment.path}:${comment.line}: ${error.message}`);
+    }
+  }
+  if (refused.length > 0) {
+    throw new Error(`Inline comments were refused.\n${refused.join('\n')}`);
   }
   for (const old of toDelete) api.send('DELETE', `${pulls}/comments/${old}`);
 }

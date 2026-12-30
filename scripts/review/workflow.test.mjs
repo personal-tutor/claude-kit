@@ -59,3 +59,12 @@ test('the caller passes only the Claude token', () => {
 test('the shared workflow declares the secret that it takes', () => {
   assert.match(workflow, /\n    secrets:\r?\n      CLAUDE_CODE_OAUTH_TOKEN:/);
 });
+
+test('the CI review uses the strongest model', () => {
+  assert.match(workflow, /--model opus/);
+});
+
+test('the workflow and its caller are on the same release', () => {
+  const release = workflow.match(/default: (review-v\d+)/)[1];
+  assert.match(read('.github/workflows/review.yml'), new RegExp(`@${release}\\s`));
+});
