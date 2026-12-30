@@ -24,10 +24,11 @@ Restart and create the Linux user. Then in WSL, `sudo nano /etc/wsl.conf` and ad
 
 In PowerShell: `wsl --shutdown`. Open WSL again and check:
 
-    ls /mnt/c                              # no Windows files
-    /mnt/c/Windows/System32/cmd.exe        # not found
+    ls /mnt/c                                      # no Windows files
+    mount | grep -i drvfs                          # prints no Windows drive
+    ls /proc/sys/fs/binfmt_misc | grep -i interop  # prints nothing
 
-Do not go on if one of them works. Do this before any token or key is in WSL. VS Code "Remote - WSL" may not work with these settings: use a terminal.
+If the last one prints a name, copy a small Windows `.exe` into the Linux home folder and run it: it must not start. Do not go on if a Windows file is visible or a program starts. Do this before any token or key is in WSL. VS Code "Remote - WSL" may not work with these settings: use a terminal.
 
 ## 2. Tools
 
@@ -46,10 +47,11 @@ Ubuntu 24.04 limits user namespaces. If `sysctl kernel.apparmor_restrict_unprivi
 
 Then `sudo systemctl reload apparmor`. Do not turn the limit off for all programs.
 
-Then:
+Then, without `sudo`:
 
-- Node 24, and `corepack enable`.
+- Install [nvm](https://github.com/nvm-sh/nvm) as its README says, then `nvm install 24` and `corepack enable`.
 - Claude Code: `curl -fsSL https://claude.ai/install.sh | bash`
+- Language servers: `npm install -g typescript-language-server typescript pyright`
 - Lefthook: `npm install -g lefthook@2.3.3`
 - Gitleaks 8.30.1: the `linux_x64` file of the [release](https://github.com/gitleaks/gitleaks/releases/tag/v8.30.1). Check it with the checksums file there and put `gitleaks` in a folder on `PATH`.
 
@@ -73,24 +75,40 @@ Code that tests run can read this token. That is why it has few rights.
 
 ## 4. Repos and settings
 
-    mkdir -p ~/projects/.factory-worktrees ~/.local/share/pnpm ~/.cache ~/.claude
+    mkdir -p ~/projects/.factory-worktrees ~/.local/share/pnpm/store ~/.cache/pnpm
     cd ~/projects
     git clone https://github.com/personal-tutor/claude-kit
     git clone https://github.com/personal-tutor/personal-ai-tutor-backend
     git clone https://github.com/personal-tutor/personal-ai-tutor-frontend
-    sed "s/<user>/$USER/" claude-kit/settings/wsl/user-settings.json > ~/.claude/settings.json
+    sudo mkdir -p /etc/claude-code
+    sed "s/<user>/$USER/g" claude-kit/settings/wsl/managed-settings.json | sudo tee /etc/claude-code/managed-settings.json > /dev/null
 
-The last command replaces your WSL user settings. Run it again after the file changes.
+These are managed settings: no repo and no session can loosen them. Run the last command again after the file changes.
 
-Link the factory skill in `claude-kit`:
+Link the factory skills in `claude-kit`:
 
     cd ~/projects/claude-kit
     mkdir -p .claude/skills
-    for skill in skills/*/; do ln -s "$PWD/$skill" .claude/skills/; done
+    for skill in skills/*/; do ln -s "$PWD/${skill%/}" .claude/skills/; done
 
-In the backend and frontend repos run `lefthook install`, install the plugins (step 4 of [Claude setup](claude-setup.md)) and start `claude` once to trust the folder. In the frontend also run `npx playwright install --with-deps chromium`.
+Add the marketplaces once:
 
-Run `git pull` in these folders yourself. Claude cannot change `skills/`, `factory.json` and `.mcp.json` of this clone.
+    claude plugin marketplace add anthropics/claude-plugins-official
+    claude plugin marketplace add personal-tutor/claude-kit
+
+Then in the backend and in the frontend folder, in this order:
+
+1. Start `claude` once and trust the folder.
+2. Install the plugins:
+
+       node -e "for (const p in require('./.claude/settings.json').enabledPlugins) require('child_process').execSync('claude plugin install ' + p + ' --scope project', { stdio: 'inherit' })"
+
+3. `lefthook install`, then `lefthook dump`: it lists the jobs of the shared files.
+4. `git status` shows no change. `.claude/` and `.mcp.json` must be as on `main`.
+
+`dev-kit` brings the push hook: check in `/hooks` that it is there.
+
+Run `git pull` in these three folders yourself, in a terminal. The session cannot change the files that run outside the sandbox.
 
 ## 5. Check before the first run
 
@@ -102,14 +120,18 @@ In a session, `/sandbox` shows no missing dependency. Then ask Claude to check, 
 | `touch ~/x` | fails |
 | `curl https://example.com` | fails |
 | Read `~/.factory-env` and `.env` | refused |
+| Edit `skills/factory/start.mjs` in `claude-kit` | refused |
+| `git config x.y z` in the backend clone | fails |
 | `git push --force` | refused |
 | Commit a fake key and push a test branch | blocked |
+| `git init` in a new folder of a worktree, commit, push | blocked: not a repo of the factory |
 | Commit and push from a worktree | passes, Lefthook runs |
 | `/factory dry-run` | shows the next ticket |
-| One ticket run, then the same session with `--resume` and the answer from a file | both give a result |
-| The frontend session opens the mock app | a browser starts |
+| One ticket run, then the same session with `--resume` | both give a result |
 
-A missing domain or write path is added to `settings/wsl/user-settings.json`, one at a time.
+A missing domain or write path is added to `settings/wsl/managed-settings.json`, one at a time.
+
+**UI checks do not work here yet.** A server that a sandboxed command starts has its own localhost, and the Playwright browser runs outside the sandbox. Check the screens yourself before you merge a frontend pull request.
 
 ## 6. Remote Control
 

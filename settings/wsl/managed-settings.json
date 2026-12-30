@@ -1,0 +1,65 @@
+{
+  "env": {
+    "REVIEW_REPOS": "/home/<user>/projects/personal-ai-tutor-backend/.git:/home/<user>/projects/personal-ai-tutor-frontend/.git"
+  },
+  "sandbox": {
+    "enabled": true,
+    "failIfUnavailable": true,
+    "autoAllowBashIfSandboxed": true,
+    "allowUnsandboxedCommands": false,
+    "excludedCommands": ["node /home/<user>/projects/claude-kit/skills/factory/start.mjs ticket *"],
+    "filesystem": {
+      "allowWrite": [
+        "~/.local/share/pnpm/store",
+        "~/.cache/pnpm",
+        "~/projects/.factory-worktrees",
+        "~/projects/personal-ai-tutor-backend/.git",
+        "~/projects/personal-ai-tutor-frontend/.git"
+      ],
+      "denyWrite": [
+        "~/projects/claude-kit/skills",
+        "~/projects/claude-kit/scripts",
+        "~/projects/claude-kit/hooks",
+        "~/projects/claude-kit/settings",
+        "~/projects/claude-kit/.claude",
+        "~/projects/claude-kit/factory.json",
+        "~/projects/claude-kit/.mcp.json",
+        "~/projects/claude-kit/CLAUDE.md",
+        "~/projects/claude-kit/docs/review-rules.md",
+        "~/projects/claude-kit/.git/config",
+        "~/projects/claude-kit/.git/hooks",
+        "~/projects/personal-ai-tutor-backend/.git/config",
+        "~/projects/personal-ai-tutor-backend/.git/hooks",
+        "~/projects/personal-ai-tutor-frontend/.git/config",
+        "~/projects/personal-ai-tutor-frontend/.git/hooks"
+      ]
+    },
+    "network": {
+      "strictAllowlist": true,
+      "allowedDomains": ["github.com", "api.github.com", "registry.npmjs.org"]
+    }
+  },
+  "permissions": {
+    "deny": [
+      "Read(~/.claude/.credentials.json)",
+      "Read(~/.factory-env)",
+      "Read(~/.ssh/**)",
+      "Edit(~/projects/claude-kit/skills/**)",
+      "Edit(~/projects/claude-kit/scripts/**)",
+      "Edit(~/projects/claude-kit/hooks/**)",
+      "Edit(~/projects/claude-kit/settings/**)",
+      "Edit(~/projects/claude-kit/.claude/**)",
+      "Edit(~/projects/claude-kit/factory.json)",
+      "Edit(~/projects/claude-kit/.mcp.json)",
+      "Edit(~/projects/claude-kit/CLAUDE.md)",
+      "Edit(~/projects/claude-kit/docs/review-rules.md)",
+      "Edit(~/projects/claude-kit/.git/config)",
+      "Edit(~/projects/claude-kit/.git/hooks/**)",
+      "Edit(~/projects/personal-ai-tutor-backend/.git/config)",
+      "Edit(~/projects/personal-ai-tutor-backend/.git/hooks/**)",
+      "Edit(~/projects/personal-ai-tutor-frontend/.git/config)",
+      "Edit(~/projects/personal-ai-tutor-frontend/.git/hooks/**)"
+    ],
+    "disableBypassPermissionsMode": "disable"
+  }
+}

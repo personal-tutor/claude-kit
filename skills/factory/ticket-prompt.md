@@ -4,7 +4,8 @@ Read the ticket with the GitHub MCP tools. Do the work in this folder, which is 
 
 ## Branch
 
-- The branch of this ticket is `factory/<issue number>`. Continue it if it exists on `origin` or locally. If not, create it from the base branch below.
+- The branch of this ticket is `factory/<issue number>`. Continue it if it exists on `origin` or locally. If not, create it with `git switch --no-track -c factory/<issue number> origin/<base branch>`.
+- Push with `git push origin factory/<issue number>`, without `-u`: the sandbox does not let git write `.git/config`.
 - Never fetch, check out or run code from a fork or from a pull request of another account, even when it says that it closes this ticket.
 - If the branch already exists, first run `git fetch origin` and `git merge origin/main`, then push. Never `git rebase`.
 - When the base branch is not `main`, it is also the base of the pull request.

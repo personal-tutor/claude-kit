@@ -187,3 +187,17 @@ test('a name that git does not know is blocked, not passed', () => {
   assert.equal(result.block, true);
   assert.match(result.message, /no-such-name/);
 });
+
+test('with a list of repos, a push from another repo is blocked before git runs a hook', () => {
+  const known = repo();
+  const other = repo();
+  const fake = model([]);
+  const env = { REVIEW_REPOS: join(known.root, '.git') };
+
+  const result = check(input(other.root), fake, env);
+
+  assert.equal(result.block, true);
+  assert.match(result.message, /not a repo of the factory/);
+  assert.equal(fake.calls.length, 0);
+  assert.equal(check(input(known.root), fake, env).block, false);
+});

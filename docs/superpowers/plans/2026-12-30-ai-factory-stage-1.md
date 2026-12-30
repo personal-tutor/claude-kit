@@ -25,6 +25,8 @@
 - Code run by tests can read `GITHUB_PAT` and can reach GitHub.
 - A token that can push can also merge a pull request through the API. Only the deny rules and Claude's instructions stop that. A separate bot account or GitHub App can close this gap before stage 2.
 - The computer must stay on, and the terminal with `claude` must stay open.
+- The Playwright browser cannot reach a server that runs in the sandbox, so UI checks do not work in WSL2.
+- After the review of task 1 the settings became managed settings (`settings/wsl/managed-settings.json`). `docs/factory-wsl.md` has the current commands.
 - The docs do not say that Remote Control or `claude -p` with the sandbox work in WSL2. Tasks 4 and 5 check it.
 
 ## Review Focus
@@ -41,7 +43,7 @@
 
 **Files:**
 - Modify: `skills/factory/start.mjs`, `skills/factory/start.test.mjs`, `skills/factory/SKILL.md`, `skills/factory/config.test.mjs`, `factory.json`, `README.md`
-- Create: `settings/wsl/user-settings.json`, `settings/wsl-settings.test.mjs`, `docs/factory-wsl.md`
+- Create: `settings/wsl/managed-settings.json`, `settings/wsl-settings.test.mjs`, `docs/factory-wsl.md`
 
 **Interfaces:**
 - Produces: the settings file that task 3 copies, and the run command `node /home/<user>/projects/claude-kit/skills/factory/start.mjs ticket ...`.
@@ -51,7 +53,7 @@
 - [ ] **Step 1: Write a failing test in `start.test.mjs`**: started with `ticket no-such-repo o/r#1` from a temporary folder whose `factory.json` lists `no-such-repo`, the script fails with `/not in factory.json/`.
 - [ ] **Step 2: Run** `node --test skills/factory/start.test.mjs`. Expected: FAIL.
 - [ ] **Step 3: In `start.mjs`, set `root` to `resolve(import.meta.dirname, '..', '..')`** for `ticket`.
-- [ ] **Step 4: Write `settings/wsl/user-settings.json`.** `<user>` is replaced in WSL.
+- [ ] **Step 4: Write `settings/wsl/managed-settings.json`.** `<user>` is replaced in WSL.
 
 ```json
 {
@@ -112,7 +114,7 @@ Adds: `bubblewrap`, `socat`, `git`, `curl`, Node 24, pnpm 12.31.0 (corepack), Le
 - [ ] **Step 3:** Install Node 24 (agree on the source first), run `corepack enable`.
 - [ ] **Step 4:** `curl -fsSL https://claude.ai/install.sh | bash`, then `claude` and `/login` with the claude.ai account. Remote Control does not take API keys.
 - [ ] **Step 5:** Create a fine-grained token for WSL only: repos backend and frontend only; Contents, Pull requests, Issues read and write; organization Projects read and write; no Workflows, no Administration. Export it as `GITHUB_PAT` in `~/.factory-env`, read by `~/.bashrc`. Make git use it with a credential helper that reads the variable. Do not use `~/.git-credentials`: a deny rule hides it.
-- [ ] **Step 6:** Clone `claude-kit`, backend and frontend side by side into `~/projects`, and make `~/projects/.factory-worktrees`. Copy `settings/wsl/user-settings.json` to `~/.claude/settings.json` and replace `<user>`.
+- [ ] **Step 6:** Clone `claude-kit`, backend and frontend side by side into `~/projects`, and make `~/projects/.factory-worktrees`. Install the managed settings as `docs/factory-wsl.md` says.
 - [ ] **Step 7: Check** with `/sandbox`: no missing dependency.
 
 ### Task 4: Check that the guards and the repos work (Claude in WSL, user reads the result)

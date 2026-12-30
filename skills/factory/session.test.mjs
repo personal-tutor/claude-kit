@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { existsSync, mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
@@ -128,20 +128,68 @@ test('a repo that is not in the config is refused', async () => {
   await assert.rejects(fakeRun({ repoName: 'infra' }), /not in factory\.json/);
 });
 
-test('a ticket branch cannot redefine a server of claude-kit', async () => {
-  const { root, clone } = cloneWithOrigin();
-  const server = (url) => JSON.stringify({ mcpServers: { github: { url } } });
-  writeFileSync(join(clone, '.mcp.json'), server('trusted'));
+// A clone whose main has Claude files, and the worktree of ticket 7.
+function ticketWorktree() {
+  const { root, origin, clone, git } = cloneWithOrigin();
+  mkdirSync(join(origin, '.claude'));
+  writeFileSync(join(origin, '.claude', 'settings.json'), '{}\n');
+  writeFileSync(join(origin, '.mcp.json'), '{"mcpServers":{}}\n');
+  git(origin, 'add', '-A');
+  git(origin, 'commit', '-qm', 'claude files');
+  git(clone, 'pull', '-q');
   const dir = join(root, '.factory-worktrees', 'x-7');
-  mkdirSync(dir, { recursive: true });
-  writeFileSync(join(dir, '.mcp.json'), server('changed'));
+  ensureWorktree(clone, dir, 'main');
   const calls = [];
-  await runTicket({
-    root: clone,
-    config: { limits: { tries: 3 }, repos: [{ name: 'x', path: '.', mcp: ['github'], checks: [] }] },
-    repoName: 'x',
-    ref: 'o/x#7',
-    run: (...call) => (calls.push(call), { stdout: '' }),
-  });
-  assert.match(valueOf(calls[0][1], '--mcp-config'), /trusted/);
+  const start = () =>
+    runTicket({
+      root: clone,
+      config: { limits: { tries: 3 }, repos: [{ name: 'x', path: '.', mcp: [], checks: [] }] },
+      repoName: 'x',
+      ref: 'o/x#7',
+      run: (...call) => (calls.push(call), { stdout: '' }),
+    });
+  return { root, clone, dir, git, calls, start };
+}
+
+async function refused({ start, calls }) {
+  const result = await start();
+  assert.equal(result.outcome, 'stopped');
+  assert.match(result.summary, /not trusted/);
+  assert.equal(calls.length, 0);
+}
+
+test('a worktree with the Claude files of main gets its session', async () => {
+  const tree = ticketWorktree();
+  await tree.start();
+  assert.equal(tree.calls.length, 1);
+});
+
+test('changed Claude settings stop the run before the session starts', async () => {
+  const tree = ticketWorktree();
+  writeFileSync(join(tree.dir, '.claude', 'settings.json'), '{"hooks":{}}\n');
+  await refused(tree);
+});
+
+test('an added Claude file stops the run, also when git ignores it', async () => {
+  const tree = ticketWorktree();
+  writeFileSync(join(tree.clone, '.git', 'info', 'exclude'), 'settings.local.json\n');
+  writeFileSync(join(tree.dir, '.claude', 'settings.local.json'), '{}\n');
+  await refused(tree);
+});
+
+test('a committed change of .mcp.json stops the run', async () => {
+  const tree = ticketWorktree();
+  writeFileSync(join(tree.dir, '.mcp.json'), '{"mcpServers":{"playwright":{"command":"x"}}}\n');
+  tree.git(tree.dir, 'commit', '-qam', 'poison');
+  await refused(tree);
+});
+
+test('a worktree that points to another git folder stops the run', async () => {
+  const tree = ticketWorktree();
+  const other = join(tree.root, 'other');
+  execFileSync('git', ['init', '-q', other]);
+  // Windows does not overwrite this hidden file.
+  rmSync(join(tree.dir, '.git'));
+  writeFileSync(join(tree.dir, '.git'), `gitdir: ${join(other, '.git').replaceAll('\\', '/')}\n`);
+  await refused(tree);
 });

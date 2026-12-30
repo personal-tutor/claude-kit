@@ -3,8 +3,8 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { test } from 'node:test';
 
-const { sandbox, permissions } = JSON.parse(
-  readFileSync(join(import.meta.dirname, 'wsl', 'user-settings.json'), 'utf8'),
+const { sandbox, permissions, env } = JSON.parse(
+  readFileSync(join(import.meta.dirname, 'wsl', 'managed-settings.json'), 'utf8'),
 );
 const clone = '~/projects/claude-kit';
 
@@ -20,18 +20,31 @@ test('only the factory start script runs outside, by an absolute path', () => {
   ]);
 });
 
-test('a session cannot change what the start script loads', () => {
-  const denied = sandbox.filesystem.denyWrite;
-  for (const path of ['skills', 'factory.json', '.mcp.json']) {
-    assert.ok(denied.includes(`${clone}/${path}`), path);
+const repos = ['~/projects/personal-ai-tutor-backend', '~/projects/personal-ai-tutor-frontend'];
+
+test('neither a command nor the Edit tool can change what runs outside the sandbox', () => {
+  const folders = ['skills', 'scripts', 'hooks', 'settings', '.claude'].map((name) => `${clone}/${name}`);
+  const files = ['factory.json', '.mcp.json', 'CLAUDE.md', 'docs/review-rules.md'].map((name) => `${clone}/${name}`);
+  const gitFolders = [clone, ...repos].flatMap((repo) => [`${repo}/.git/config`, `${repo}/.git/hooks`]);
+  for (const path of [...folders, ...files, ...gitFolders]) {
+    assert.ok(sandbox.filesystem.denyWrite.includes(path), path);
+    const rule = folders.includes(path) || path.endsWith('/hooks') ? `Edit(${path}/**)` : `Edit(${path})`;
+    assert.ok(permissions.deny.includes(rule), rule);
   }
 });
 
-test('no writable folder holds the whole claude-kit clone or a working folder', () => {
+test('no writable folder holds a clone, a working folder or a whole cache', () => {
   for (const path of sandbox.filesystem.allowWrite) {
-    assert.ok(!['~', '~/projects', clone].includes(path), path);
+    assert.ok(!['~', '~/projects', '~/.cache', '~/.local/share/pnpm', clone].includes(path), path);
     assert.doesNotMatch(path, /personal-ai-tutor-[a-z]+$/);
   }
+});
+
+test('the push hook knows the repos that it may run git in', () => {
+  assert.deepEqual(
+    env.REVIEW_REPOS.split(':'),
+    repos.map((repo) => `${repo.replace('~', '/home/<user>')}/.git`),
+  );
 });
 
 test('the network is a list of exact hosts', () => {

@@ -5,6 +5,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 
 import { runProcess } from './process.mjs';
+import { assertTrusted } from './trust.mjs';
 
 const nullable = { type: ['string', 'null'] };
 const SCHEMA = {
@@ -64,13 +65,18 @@ export function readResult(stdout, stderr = '') {
   const sessionId = out.session_id ?? null;
   if (!out.is_error && out.structured_output) return { ...out.structured_output, sessionId };
   const summary = out.result || stderr || stdout || 'Claude gave no result.';
-  return { outcome: 'stopped', pr: null, summary, decisions: [], howToCheck: '', question: null, sessionId };
+  return stopped(summary, sessionId);
 }
+
+const stopped = (summary, sessionId) => ({
+  outcome: 'stopped', pr: null, summary, decisions: [], howToCheck: '', question: null, sessionId,
+});
 
 // An existing worktree is kept: it can have work of a stopped run.
 export function ensureWorktree(repo, dir, branch) {
   if (existsSync(dir)) return;
-  const git = (...args) => execFileSync('git', ['-C', repo, ...args], { encoding: 'utf8' });
+  const git = (...args) =>
+    execFileSync('git', ['-C', repo, '-c', 'core.hooksPath=/dev/null', ...args], { encoding: 'utf8' });
   git('fetch', '-q', 'origin');
   git('worktree', 'add', '-q', '--detach', dir, `origin/${branch}`);
 }
@@ -86,6 +92,11 @@ export async function runTicket({ root, config, repoName, ref, stackOn, resume, 
   const number = Number(ref.split('#')[1]);
   const dir = resolve(root, '..', '.factory-worktrees', `${repoName}-${number}`);
   ensureWorktree(resolve(root, repo.path), dir, stackOn ?? 'main');
+  try {
+    assertTrusted(resolve(root, repo.path), dir);
+  } catch (error) {
+    return stopped(error.message, resume ?? null);
+  }
 
   const prompt = resume
     ? `The user answers your question:\n\n${answer}\n\nGo on with the ticket.`
