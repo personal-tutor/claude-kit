@@ -44,7 +44,7 @@ Take, in this order: a ticket with an answer from the user, a stacked pull reque
 2. Run in the background and wait. Keep a sent `answer` until the result is not `stopped`, then remove it and its `question`, so it is sent once and never lost:
    - `node <this folder>/start.mjs ticket <repo name> <ref> [branch of stackOn]`
    - with a saved session and answer: save the answer in the state file, then `node <this folder>/start.mjs ticket <repo name> <ref> --resume`
-   - in WSL2 the sandbox lets only one form run outside it: `node /home/<user>/projects/claude-kit/skills/factory/start.mjs ticket ...`, with that absolute path, alone in the command: no `cd`, `&&`, pipe or redirect.
+   - in WSL2 the sandbox lets only one form run outside it: `node /srv/factory/claude-kit/skills/factory/start.mjs ticket ...`, with that absolute path, alone in the command: no `cd`, `&&`, pipe or redirect.
 3. Save `sessionId` in the state file. When it is `null`, keep the old one.
 
 `stackOn` from `next` is a ref: pass `factory/<its number>`, or, for a ticket that the factory did not do, the branch of its pull request in the same repo.

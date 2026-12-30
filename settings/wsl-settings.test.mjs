@@ -6,7 +6,12 @@ import { test } from 'node:test';
 const { sandbox, permissions, env } = JSON.parse(
   readFileSync(join(import.meta.dirname, 'wsl', 'managed-settings.json'), 'utf8'),
 );
-const clone = '~/projects/claude-kit';
+// Outside the home folder, so one rule can protect all of it.
+const base = '/srv/factory';
+const kit = `${base}/claude-kit`;
+const repos = [`${base}/personal-ai-tutor-backend`, `${base}/personal-ai-tutor-frontend`];
+// A permission rule writes an absolute path with "//".
+const edit = (path) => `Edit(/${path})`;
 
 test('no command runs without the sandbox', () => {
   assert.equal(sandbox.enabled, true);
@@ -15,55 +20,51 @@ test('no command runs without the sandbox', () => {
 });
 
 test('only the factory start script runs outside, by an absolute path', () => {
-  assert.deepEqual(sandbox.excludedCommands, [
-    'node /home/<user>/projects/claude-kit/skills/factory/start.mjs ticket *',
+  assert.deepEqual(sandbox.excludedCommands, [`node ${kit}/skills/factory/start.mjs ticket *`]);
+});
+
+test('the Edit tool cannot change anything in the home folder', () => {
+  assert.ok(permissions.deny.includes('Edit(~/**)'));
+});
+
+test('neither a command nor the Edit tool can change what runs outside the sandbox', () => {
+  const folders = ['skills', 'scripts', 'hooks', 'settings', '.claude'].map((name) => `${kit}/${name}`);
+  folders.push(`${base}/.factory-mirrors`);
+  const files = ['factory.json', '.mcp.json', 'CLAUDE.md', 'CLAUDE.local.md', 'docs/review-rules.md'].map(
+    (name) => `${kit}/${name}`,
+  );
+  for (const repo of [kit, ...repos]) {
+    folders.push(`${repo}/.git/hooks`, `${repo}/.git/claude-review`);
+    files.push(`${repo}/.git/config`, `${repo}/.git/commondir`);
+  }
+  for (const path of [...folders, ...files]) assert.ok(sandbox.filesystem.denyWrite.includes(path), path);
+  for (const path of folders) assert.ok(permissions.deny.includes(edit(`${path}/**`)), path);
+  for (const path of files) assert.ok(permissions.deny.includes(edit(path)), path);
+});
+
+test('the Edit tool cannot add instructions above the clones or change the settings of a clone', () => {
+  const paths = [`${base}/CLAUDE.md`, `${base}/CLAUDE.local.md`, `${base}/.claude/**`, `${base}/.mcp.json`];
+  for (const repo of repos) paths.push(`${repo}/.claude/**`, `${repo}/.mcp.json`, `${repo}/lefthook.yml`);
+  for (const path of paths) assert.ok(permissions.deny.includes(edit(path)), path);
+});
+
+test('a command can write only to pnpm folders, worktrees and git folders', () => {
+  assert.deepEqual(sandbox.filesystem.allowWrite, [
+    `${base}/.pnpm-store`,
+    `${base}/.pnpm-cache`,
+    `${base}/.pnpm-state`,
+    `${base}/.factory-worktrees`,
+    ...repos.map((repo) => `${repo}/.git`),
   ]);
 });
 
-const repos = ['~/projects/personal-ai-tutor-backend', '~/projects/personal-ai-tutor-frontend'];
-
-test('neither a command nor the Edit tool can change what runs outside the sandbox', () => {
-  const folders = ['skills', 'scripts', 'hooks', 'settings', '.claude'].map((name) => `${clone}/${name}`);
-  const files = ['factory.json', '.mcp.json', 'CLAUDE.md', 'CLAUDE.local.md', 'docs/review-rules.md'].map((name) => `${clone}/${name}`);
-  const gitFolders = [clone, ...repos].flatMap((repo) => [`${repo}/.git/config`, `${repo}/.git/commondir`, `${repo}/.git/hooks`, `${repo}/.git/claude-review`]);
-  for (const path of [...folders, ...files, ...gitFolders]) {
-    assert.ok(sandbox.filesystem.denyWrite.includes(path), path);
-    const rule = folders.includes(path) || /\/(hooks|claude-review)$/.test(path) ? `Edit(${path}/**)` : `Edit(${path})`;
-    assert.ok(permissions.deny.includes(rule), rule);
-  }
-});
-
-test('no writable folder holds a clone, a working folder or a whole cache', () => {
-  for (const path of sandbox.filesystem.allowWrite) {
-    assert.ok(!['~', '~/projects', '~/.cache', '~/.local/share/pnpm', clone].includes(path), path);
-    assert.doesNotMatch(path, /personal-ai-tutor-[a-z]+$/);
-  }
-});
-
 test('the push hook knows the repos that it may run git in', () => {
-  assert.deepEqual(
-    env.REVIEW_REPOS.split(':'),
-    repos.map((repo) => `${repo.replace('~', '/home/<user>')}/.git`),
-  );
+  assert.deepEqual(env.REVIEW_REPOS.split(':'), repos.map((repo) => `${repo}/.git`));
 });
 
 test('other settings cannot add a host or open a hidden file', () => {
   assert.equal(sandbox.network.allowManagedDomainsOnly, true);
   assert.equal(sandbox.filesystem.allowManagedReadPathsOnly, true);
-});
-
-test('the copies of main are written only by the start script', () => {
-  assert.ok(sandbox.filesystem.denyWrite.includes('~/projects/.factory-mirrors'));
-  assert.ok(permissions.deny.includes('Edit(~/projects/.factory-mirrors/**)'));
-});
-
-test('the Edit tool cannot change user files that run outside the sandbox', () => {
-  const files = ['~/.claude/settings.json', '~/.claude/settings.local.json', '~/.claude/CLAUDE.md'];
-  const folders = ['~/.claude/plugins/**', '~/.claude/skills/**', '~/.config/git/**', '~/.local/bin/**', '~/.nvm/**'];
-  files.push('~/.claude.json', '~/.bash_aliases', '~/.bash_profile', '~/.bash_login');
-  for (const path of [...files, ...folders, '~/.bashrc', '~/.profile', '~/.gitconfig', '~/.factory-env']) {
-    assert.ok(permissions.deny.includes(`Edit(${path})`), path);
-  }
 });
 
 test('the network is a list of exact hosts', () => {

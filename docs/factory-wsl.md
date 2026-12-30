@@ -74,20 +74,24 @@ Code that tests run can read this token. That is why it has few rights.
 
 ## 4. Repos and settings
 
-    mkdir -p ~/projects/.factory-worktrees ~/projects/.factory-mirrors ~/.local/share/pnpm/store ~/.cache/pnpm
-    cd ~/projects
+    sudo mkdir -p /srv/factory
+    sudo chown "$USER": /srv/factory
+    cd /srv/factory
+    mkdir .factory-worktrees .factory-mirrors .pnpm-store .pnpm-cache .pnpm-state
     git clone https://github.com/personal-tutor/claude-kit
     git clone https://github.com/personal-tutor/personal-ai-tutor-backend
     git clone https://github.com/personal-tutor/personal-ai-tutor-frontend
     for repo in claude-kit personal-ai-tutor-backend personal-ai-tutor-frontend; do mkdir -p $repo/.git/claude-review; done
     sudo mkdir -p /etc/claude-code
-    sed "s/<user>/$USER/g" claude-kit/settings/wsl/managed-settings.json | sudo tee /etc/claude-code/managed-settings.json > /dev/null
+    sudo cp claude-kit/settings/wsl/managed-settings.json /etc/claude-code/
 
-These are managed settings: other settings cannot turn the sandbox off or add a domain or a readable path. They can still add writable paths and commands outside the sandbox. A session cannot write those settings files, and a ticket worktree must have them as on `main`. Run the last command again after the file changes.
+The factory lives outside the home folder, because the settings forbid the Edit tool to change anything in it.
+
+These are managed settings: other settings cannot turn the sandbox off or add a domain or a readable path. They can still add writable paths and commands outside the sandbox. A session cannot write those settings files, and a ticket worktree must have them as on `main`. Run the `sudo cp` command again after the file changes.
 
 Link the factory skills in `claude-kit`:
 
-    cd ~/projects/claude-kit
+    cd /srv/factory/claude-kit
     mkdir -p .claude/skills
     for skill in skills/*/; do ln -s "$PWD/${skill%/}" .claude/skills/; done
 
@@ -104,7 +108,11 @@ Then in the backend and in the frontend folder, in this order:
        node -e "for (const p in require('./.claude/settings.json').enabledPlugins) require('child_process').execSync('claude plugin install ' + p + ' --scope project', { stdio: 'inherit' })"
 
 3. `lefthook install`, then `lefthook dump`: it lists the jobs of the shared files.
-4. `corepack install`: downloads the pinned pnpm. A sandboxed command cannot do it. Run it again when a repo changes its pnpm version.
+4. `corepack install`: downloads the pinned pnpm. A sandboxed command cannot do it. Run it again when a repo changes its pnpm version. The first time, also move the pnpm folders:
+
+       pnpm config set --global store-dir /srv/factory/.pnpm-store
+       pnpm config set --global cache-dir /srv/factory/.pnpm-cache
+       pnpm config set --global state-dir /srv/factory/.pnpm-state
 5. `git status` shows no change. `.claude/` and `.mcp.json` must be as on `main`.
 
 `dev-kit` brings the push hook: check in `/hooks` that it is there.
@@ -120,6 +128,7 @@ In a session, `/sandbox` shows no missing dependency. Then ask Claude to check, 
 | `git status` and `git fetch` in each clone | pass. If git says `failed to read .git/commondir`, the rule for that file must change: tell Claude |
 | The checks of each repo from `factory.json` | pass |
 | `touch ~/x` | fails |
+| Edit a new file in the home folder | refused |
 | `curl https://example.com` | fails |
 | Read `~/.factory-env` and `.env` | refused |
 | Edit `skills/factory/start.mjs` in `claude-kit` | refused |
@@ -140,7 +149,7 @@ A missing domain or write path is added to `settings/wsl/managed-settings.json`,
 
 The computer must stay on: in Windows, set sleep on AC power to "Never". The terminal must stay open.
 
-    cd ~/projects/claude-kit
+    cd /srv/factory/claude-kit
     claude --remote-control factory --permission-mode auto
 
 In `/config`, turn on push notifications. Check from the phone that you see the session, get an answer and get a notification. Then type `/factory`: first one ticket while you are near, then without you.

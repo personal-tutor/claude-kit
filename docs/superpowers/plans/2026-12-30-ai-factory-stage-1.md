@@ -25,6 +25,7 @@
 - Code run by tests can read `GITHUB_PAT` and can reach GitHub.
 - A token that can push can also merge a pull request through the API. Only the deny rules and Claude's instructions stop that. A separate bot account or GitHub App can close this gap before stage 2.
 - The computer must stay on, and the terminal with `claude` must stay open.
+- The clones are in `/srv/factory`, not in `~/projects` as the tasks below say: one rule then forbids edits in the home folder.
 - A ticket session in WSL2 gets no Playwright and no language server, so there are no UI checks there.
 - After the review of task 1 the settings became managed settings (`settings/wsl/managed-settings.json`). `docs/factory-wsl.md` has the current commands.
 - The docs do not say that Remote Control or `claude -p` with the sandbox work in WSL2. Tasks 4 and 5 check it.
