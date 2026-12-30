@@ -258,7 +258,7 @@ The skill says, in this order:
 | `stuck` | Comment on the issue what failed, add the label `stuck`, move it to `Backlog`, take the next one. The user removes the label when the ticket may run again. |
 | `question` | Comment the question and the session ID on the issue, add `stuck`, move it to `Backlog`. Ask the user in the chat without waiting, and take the next ticket. |
 | `stopped` | End the run and report the error. The ticket stays `In progress`, so the next run resumes it. |
-| Stacked | At the start and after each ticket: for each pull request whose base is the branch of a merged pull request, set the base to `main` and run `start.mjs ticket` again, which merges `origin/main`. |
+| Stacked | At the start and after each ticket: find each open factory pull request whose blocker is merged and whose branch still lacks that merge commit of `main`. Set its base to `main` if needed, move the ticket to `In progress` and run `start.mjs ticket`, which merges `origin/main`. A stopped run is then resumed by the next one. |
 | Answer | When the user answers: remove `stuck`, move the ticket to `In progress` and run `start.mjs ticket --resume` before the next new ticket. |
 | Drafts | When fewer than 3 `Claude` tickets are Ready, draft up to 5 with `writing-tickets`. The user approves them. |
 | Loop and end | Read the board again after each ticket. At the end report: finished features and how to check them, decisions, stuck tickets, why the run stopped. |
