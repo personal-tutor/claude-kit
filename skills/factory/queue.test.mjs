@@ -165,3 +165,11 @@ test('a ticket in progress that the factory did not start is left alone', () => 
   assert.equal(next(tickets).ref, 'o/r#2');
   assert.deepEqual(skippedRefs(tickets), ['o/r#1']);
 });
+
+test('tickets without a parent key are not one feature', () => {
+  const first = ticket(1, { status: 'In review' });
+  const second = ticket(2, after('#1'));
+  delete first.parent;
+  delete second.parent;
+  assert.equal(next([first, second]), null);
+});

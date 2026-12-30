@@ -59,7 +59,7 @@ Take, in this order: a ticket with an answer from the user, a stacked pull reque
 
 When a ticket may run again, the user removes `stuck` and moves it to `Ready`.
 
-When a run is `stopped` for another reason than the usage limit, add one to `stops` and comment only a short error type on the issue. At 3, treat the ticket as `stuck`. A successful run or a removed `stuck` label sets `stops` to 0.
+When a run is `stopped` for another reason than the usage limit, add one to `stops` and comment only a short error type on the issue. At 3, treat the ticket as `stuck`. A successful run sets `stops` to 0, and so does marking the ticket `stuck`.
 
 When the user answers a question: save the answer, remove `stuck`, and run that ticket before a new one.
 

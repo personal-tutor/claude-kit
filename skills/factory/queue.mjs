@@ -47,7 +47,7 @@ function check(ticket, blockers, byRef) {
     open.length === 1 &&
     blocker?.status === 'In review' &&
     repoOf(first) === repoOf(ticket.ref) &&
-    ticket.parent !== null &&
+    Boolean(ticket.parent) &&
     blocker.parent === ticket.parent;
   return stacks ? { stackOn: first } : { why: `waits for ${open.join(', ')}` };
 }
