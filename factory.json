@@ -1,0 +1,33 @@
+{
+  "owner": "personal-tutor",
+  "project": 2,
+  "statusField": 465923669,
+  "statuses": {
+    "Backlog": "f75ad846",
+    "Ready": "61e4505c",
+    "In progress": "47fc9ee4",
+    "In review": "df73e18b",
+    "Done": "98236657"
+  },
+  "limits": { "waitingFeatures": 4, "tries": 3, "drafts": 5 },
+  "repos": [
+    {
+      "name": "claude-kit",
+      "path": ".",
+      "mcp": [],
+      "checks": ["node --test \"scripts/review/**/*.test.mjs\" \"settings/*.test.mjs\" \"skills/**/*.test.mjs\""]
+    },
+    {
+      "name": "personal-ai-tutor-backend",
+      "path": "../personal-ai-tutor-backend",
+      "mcp": [],
+      "checks": ["pnpm install --frozen-lockfile", "pnpm typecheck", "pnpm lint", "pnpm format:check", "pnpm test", "pnpm test:e2e", "pnpm build"]
+    },
+    {
+      "name": "personal-ai-tutor-frontend",
+      "path": "../personal-ai-tutor-frontend",
+      "mcp": ["playwright"],
+      "checks": ["pnpm install --frozen-lockfile", "pnpm codegen", "pnpm typecheck", "pnpm lint", "pnpm format:check", "pnpm test", "pnpm build"]
+    }
+  ]
+}

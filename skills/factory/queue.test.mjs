@@ -132,3 +132,7 @@ test('the parent issue itself does not keep its feature open', () => {
   const parent = ticket(10, { status: 'Backlog', body: 'A feature.' });
   assert.equal(pickNext([parent, inReview(1)], 4).waiting, 1);
 });
+
+test('a short repo name is not silently lost', () => {
+  assert.equal(parseTicket(body('Claude', '#4 and backend#2'), 'o/r').blockers, null);
+});

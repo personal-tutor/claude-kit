@@ -13,6 +13,8 @@ export function parseTicket(body, repo) {
   const refs = [...section.matchAll(REF)].map(
     (m) => `${m[1] ?? m[3] ?? repo}#${m[2] ?? m[4] ?? m[5]}`,
   );
+  // "backend#2" is not a link: better no ticket than a lost blocker.
+  if (/[\w.-]#\d/.test(section.replace(REF, ''))) return { owner, blockers: null };
   if (refs.length > 0) return { owner, blockers: [...new Set(refs)] };
   return { owner, blockers: /^\s*Nothing\b/i.test(section) ? [] : null };
 }
