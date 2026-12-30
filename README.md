@@ -14,11 +14,11 @@ Shared Claude Code skills and MCP config.
 
 ## AI review of pull requests
 
-Claude (model `opus`, effort `high`) reviews every pull request and writes one summary comment and inline comments. The review does not block the merge.
+Claude (model `opus`, effort `high`) reviews every pull request and writes one summary comment and inline comments. The check is red when there is a `high` finding. It does not block the merge yet.
 
 - `.github/workflows/claude-review.yml`: the shared workflow. Each repo calls it from `.github/workflows/review.yml`.
 - `docs/review-rules.md`: what the review looks for.
-- `scripts/review/`: posts the result (`post.mjs`) and shows why a run failed (`error.mjs`). Tests: `node --test "scripts/review/**/*.test.mjs"`.
+- `scripts/review/`: posts the result (`post.mjs`), turns the check red on a `high` finding (`gate.mjs`) and shows why a run failed (`error.mjs`). Tests: `node --test "scripts/review/**/*.test.mjs"`.
 - Secret `CLAUDE_CODE_OAUTH_TOKEN` (organization): create it with `claude setup-token`.
 - To switch the review off in all repos, set the organization variable `AI_REVIEW` to `off`.
 - Draft pull requests, forks and Dependabot are skipped.
