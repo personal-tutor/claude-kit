@@ -44,7 +44,7 @@ Runs are local. Nothing runs without supervision before stage 1.
 - Each feature says how to check it by hand.
 - The factory stops when 4 finished features wait for the user. The number of pull requests does not matter.
 - The usual flow: branch from `main`, pull request, merge, pull `main`.
-- One exception: inside one feature, when the pull request before is not merged yet, the next branch starts from its branch. After the merge (squash), Claude merges `main` into it. No `git rebase`. Between features, Claude waits for the merge and takes independent tickets.
+- One exception: inside one feature and one repo, when the pull request before is not merged yet, the next branch starts from its branch. After the merge (squash), Claude merges `main` into it. No `git rebase`. Between features and between repos, Claude waits for the merge and takes independent tickets.
 
 ## Sessions
 
