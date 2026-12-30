@@ -9,14 +9,16 @@ export function parseTicket(body, repo) {
   const text = (body ?? '').replace(/\r\n/g, '\n');
   const owner = text.match(/\*\*Owner:\*\*\s*`?(Claude|me)\b/)?.[1] ?? null;
   const section = text.match(/^## Depends on[ \t]*\n([\s\S]*?)(?=^## |(?![\s\S]))/m)?.[1];
-  if (section === undefined) return { owner, blockers: null };
+  if (section === undefined) return { owner, blockers: null, problem: 'no "Depends on" section' };
+  const unreadable = { owner, blockers: null, problem: 'cannot read the "Depends on" section' };
   const refs = [...section.matchAll(REF)].map(
     (m) => `${m[1] ?? m[3] ?? repo}#${m[2] ?? m[4] ?? m[5]}`,
   );
   // "backend#2" is not a link: better no ticket than a lost blocker.
-  if (/[\w.-]#\d/.test(section.replace(REF, ''))) return { owner, blockers: null };
+  if (/[\w.-]#\d/.test(section.replace(REF, ''))) return unreadable;
   if (refs.length > 0) return { owner, blockers: [...new Set(refs)] };
-  return { owner, blockers: /^\s*Nothing\b/i.test(section) ? [] : null };
+  // Plain or as a list item.
+  return /^\s*(?:[-*+]\s+)?Nothing\b/i.test(section) ? { owner, blockers: [] } : unreadable;
 }
 
 const repoOf = (ref) => ref.split('#')[0];
@@ -36,9 +38,9 @@ function countWaiting(tickets) {
 }
 
 // Can the ticket start? "stackOn" is the open blocker whose branch it starts from.
-function check(ticket, blockers, byRef) {
+function check(ticket, { blockers, problem }, byRef) {
   if (ticket.labels.includes('stuck')) return { why: 'stuck' };
-  if (blockers === null) return { why: 'no "Depends on" section' };
+  if (blockers === null) return { why: problem };
   const open = blockers.filter((ref) => byRef.get(ref)?.state !== 'closed');
   if (open.length === 0) return { stackOn: null };
   const [first] = open;
@@ -74,7 +76,7 @@ export function pickNext(tickets, limit, repos, authors) {
         let outside;
         if (authors && !authors.includes(t.author)) outside = 'author is not allowed';
         else if (status === 'In progress' && !t.started) outside = 'not started by the factory';
-        const { why, stackOn } = outside ? { why: outside } : check(t, parsed.get(t.ref).blockers, byRef);
+        const { why, stackOn } = outside ? { why: outside } : check(t, parsed.get(t.ref), byRef);
         if (why) skipped.push({ ref: t.ref, why });
         return why ? [] : [{ ref: t.ref, resume: status === 'In progress', stackOn }];
       });
