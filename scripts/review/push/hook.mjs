@@ -112,9 +112,14 @@ function checkCommit(dir, git, source, model) {
 
 // In the sandbox the hook runs outside it. A repo made there can have git config
 // that starts a program, so only the listed git folders are used.
+// A folder that cannot be checked is not listed: the folder can appear before the push runs.
 function isListed(dir, git, list) {
-  const folder = realpathSync.native(resolve(dir, git('rev-parse', '--git-common-dir')));
-  return list.split(delimiter).some((repo) => existsSync(repo) && realpathSync.native(repo) === folder);
+  try {
+    const folder = realpathSync.native(resolve(dir, git('rev-parse', '--git-common-dir')));
+    return list.split(delimiter).some((repo) => existsSync(repo) && realpathSync.native(repo) === folder);
+  } catch {
+    return false;
+  }
 }
 
 export function check({ cwd, tool_input }, model = claude, env = process.env) {

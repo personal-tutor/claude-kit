@@ -214,3 +214,13 @@ test('a broken round counter counts as 0', () => {
   assert.equal(check(input(root), model([{ ...finding, severity: 'low' }])).block, true);
   assert.equal(readFileSync(counter, 'utf8'), '1');
 });
+
+test('with a list of repos, a folder that cannot be checked is blocked', () => {
+  const known = repo();
+  const env = { REVIEW_REPOS: join(known.root, '.git') };
+
+  const result = check(input(known.root, 'cd later && git push origin x'), model([]), env);
+
+  assert.equal(result.block, true);
+  assert.match(result.message, /not a repo of the factory/);
+});
