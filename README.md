@@ -14,7 +14,7 @@ Shared Claude Code skills and MCP config.
 
 ## AI review of pull requests
 
-Claude (model `opus`) reviews every pull request and writes one summary comment and inline comments. The review does not block the merge.
+Claude (model `opus`, effort `high`) reviews every pull request and writes one summary comment and inline comments. The review does not block the merge.
 
 - `.github/workflows/claude-review.yml`: the shared workflow. Each repo calls it from `.github/workflows/review.yml`.
 - `docs/review-rules.md`: what the review looks for.

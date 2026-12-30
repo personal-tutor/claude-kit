@@ -77,6 +77,7 @@ jobs:
             }
           claude_args: |
             --model opus
+            --effort high
             --permission-mode dontAsk
             --strict-mcp-config
             --json-schema '{"type":"object","properties":{"summary":{"type":"string"},"findings":{"type":"array","items":{"type":"object","properties":{"severity":{"enum":["high","medium","low"]},"file":{"type":"string"},"line":{"type":"integer"},"text":{"type":"string"}},"required":["severity","file","text"]}}},"required":["summary","findings"]}'

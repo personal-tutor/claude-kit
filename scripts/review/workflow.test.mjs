@@ -68,3 +68,7 @@ test('the workflow and its caller are on the same release', () => {
   const release = workflow.match(/default: (review-v\d+)/)[1];
   assert.match(read('.github/workflows/review.yml'), new RegExp(`@${release}\\s`));
 });
+
+test('the CI review has a fixed effort', () => {
+  assert.match(workflow, /--effort high/);
+});
