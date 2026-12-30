@@ -47,6 +47,16 @@ test('the push hook knows the repos that it may run git in', () => {
   );
 });
 
+test('other settings cannot add a host or open a hidden file', () => {
+  assert.equal(sandbox.network.allowManagedDomainsOnly, true);
+  assert.equal(sandbox.filesystem.allowManagedReadPathsOnly, true);
+});
+
+test('the copies of main are written only by the start script', () => {
+  assert.ok(sandbox.filesystem.denyWrite.includes('~/projects/.factory-mirrors'));
+  assert.ok(permissions.deny.includes('Edit(~/projects/.factory-mirrors/**)'));
+});
+
 test('the network is a list of exact hosts', () => {
   assert.equal(sandbox.network.strictAllowlist, true);
   for (const domain of sandbox.network.allowedDomains) assert.doesNotMatch(domain, /\*/);

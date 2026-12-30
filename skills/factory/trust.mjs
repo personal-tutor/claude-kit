@@ -36,6 +36,7 @@ function claudeFilesOnDisk(dir, folder = '') {
 export function assertTrusted(repo, dir, mirror) {
   if (gitFolder(dir) !== gitFolder(repo)) throw new Error('The worktree is not trusted: it uses another git folder.');
   fetchMirror(repo, mirror);
+  git(repo, 'fetch', '-q', 'origin');
   // The repo only names the last commit of the branch that is on main (an old
   // branch is fine), and the copy confirms it.
   const base = git(dir, 'merge-base', 'HEAD', 'refs/remotes/origin/main');

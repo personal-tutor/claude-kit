@@ -74,7 +74,7 @@ Code that tests run can read this token. That is why it has few rights.
 
 ## 4. Repos and settings
 
-    mkdir -p ~/projects/.factory-worktrees ~/.local/share/pnpm/store ~/.cache/pnpm
+    mkdir -p ~/projects/.factory-worktrees ~/projects/.factory-mirrors ~/.local/share/pnpm/store ~/.cache/pnpm
     cd ~/projects
     git clone https://github.com/personal-tutor/claude-kit
     git clone https://github.com/personal-tutor/personal-ai-tutor-backend
@@ -83,7 +83,7 @@ Code that tests run can read this token. That is why it has few rights.
     sudo mkdir -p /etc/claude-code
     sed "s/<user>/$USER/g" claude-kit/settings/wsl/managed-settings.json | sudo tee /etc/claude-code/managed-settings.json > /dev/null
 
-These are managed settings: no repo and no session can loosen them. Run the last command again after the file changes.
+These are managed settings: other settings cannot turn the sandbox off or add a domain or a readable path. They can still add writable paths and commands outside the sandbox. A session cannot write those settings files, and a ticket worktree must have them as on `main`. Run the last command again after the file changes.
 
 Link the factory skills in `claude-kit`:
 

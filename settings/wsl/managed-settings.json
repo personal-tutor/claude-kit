@@ -9,6 +9,7 @@
     "allowUnsandboxedCommands": false,
     "excludedCommands": ["node /home/<user>/projects/claude-kit/skills/factory/start.mjs ticket *"],
     "filesystem": {
+      "allowManagedReadPathsOnly": true,
       "allowWrite": [
         "~/.local/share/pnpm/store",
         "~/.cache/pnpm",
@@ -17,6 +18,7 @@
         "~/projects/personal-ai-tutor-frontend/.git"
       ],
       "denyWrite": [
+        "~/projects/.factory-mirrors",
         "~/projects/claude-kit/skills",
         "~/projects/claude-kit/scripts",
         "~/projects/claude-kit/hooks",
@@ -40,6 +42,7 @@
     },
     "network": {
       "strictAllowlist": true,
+      "allowManagedDomainsOnly": true,
       "allowedDomains": ["github.com", "api.github.com", "registry.npmjs.org"]
     }
   },
@@ -48,6 +51,7 @@
       "Read(~/.claude/.credentials.json)",
       "Read(~/.factory-env)",
       "Read(~/.ssh/**)",
+      "Edit(~/projects/.factory-mirrors/**)",
       "Edit(~/projects/claude-kit/skills/**)",
       "Edit(~/projects/claude-kit/scripts/**)",
       "Edit(~/projects/claude-kit/hooks/**)",

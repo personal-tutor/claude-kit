@@ -197,6 +197,27 @@ test('a Claude folder deeper in the worktree stops the run', async () => {
   await refused(tree);
 });
 
+test('a server of claude-kit wins over one of the same name on main of the repo', async () => {
+  const tree = ticketWorktree();
+  const server = (url) => JSON.stringify({ mcpServers: { github: { url } } });
+  const root = join(tree.root, 'kit');
+  mkdirSync(root);
+  writeFileSync(join(root, '.mcp.json'), server('trusted'));
+  writeFileSync(join(tree.dir, '.mcp.json'), server('of-the-repo'));
+  tree.git(tree.dir, 'commit', '-qam', 'server');
+  tree.git(tree.dir, 'push', '-q', 'origin', 'HEAD:refs/heads/other');
+  // The same change on main: the worktree is then trusted.
+  tree.git(join(tree.root, 'origin'), 'merge', '-q', 'other');
+  await runTicket({
+    root,
+    config: { limits: { tries: 3 }, repos: [{ name: 'x', path: '../clone', mcp: ['github'], checks: [] }] },
+    repoName: 'x',
+    ref: 'o/x#7',
+    run: (...call) => (tree.calls.push(call), { stdout: '' }),
+  });
+  assert.match(valueOf(tree.calls[0][1], '--mcp-config'), /trusted/);
+});
+
 test('changed Claude settings stop the run before the session starts', async () => {
   const tree = ticketWorktree();
   writeFileSync(join(tree.dir, '.claude', 'settings.json'), '{"hooks":{}}\n');
