@@ -38,6 +38,8 @@ test('force, delete and tag pushes are denied', () => {
     'git push origin +feat/x',
     'git -C ../a push --force',
     'git -c a=b push origin --tags',
+    'git -C ../a push -f',
+    'git -c a=b push --tags',
   ]) {
     assert.equal(denied(command), true, command);
   }

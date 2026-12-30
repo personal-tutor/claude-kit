@@ -20,7 +20,7 @@ GitHub organization: `personal-tutor`. Local clones sit next to this folder.
 
 - Check each repo in the table. Read its `CLAUDE.md` and `CODE_CONVENTIONS.md` first.
 - Agree with the user before adding a tool, skill, hook, MCP server, plugin or integration.
-- Work on a branch in each repo and merge through a pull request. Claude may push branches. The user merges, and only the user touches `main`.
+- Work on a branch in each repo and merge through a pull request. Claude may push branches. The user merges and pushes tags, and only the user touches `main` (a GitHub ruleset refuses a direct push).
 - A hook reviews every push by Claude (`hooks/hooks.json`). Do not go around a block.
 - All repos are public: no secrets, tokens or personal notes.
 - Everything stored in GitHub is in simple English.

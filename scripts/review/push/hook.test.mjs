@@ -169,3 +169,11 @@ test('a push without a branch name has no round limit', () => {
   const push = (text) => (commit(text), check(input(root), fake));
   assert.deepEqual(['a', 'b', 'c', 'd'].map((t) => push(t).block), [true, true, true, true]);
 });
+
+test('a push of a tag by its name is blocked', () => {
+  const { root, git } = repo();
+  git('tag', 'v1');
+  const result = check(input(root, 'git push origin v1'), model([]));
+  assert.equal(result.block, true);
+  assert.match(result.message, /tag/i);
+});

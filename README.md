@@ -35,7 +35,7 @@ When Claude runs `git push`, a hook (`scripts/review/push/`) reviews the commits
 
 - `high`: blocked. A second session first tries to disprove the finding.
 - `medium` and `low`: the first push is stopped with the list. Pushing the same commit again passes. After three blocked rounds in a row on a branch they pass.
-- A push to `main` is blocked. If the review cannot run, the push passes with a warning.
+- A push to `main`, a force push, a delete and a tag push are blocked. is also refused by the GitHub ruleset. If the review cannot run, the push passes with a warning.
 - It does not run for your own pushes, and it is not a security boundary.
 
 Repos get it from the `dev-kit` plugin (`hooks/hooks.json`): update the plugin. This repo sets it in `.claude/settings.json`.

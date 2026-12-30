@@ -114,6 +114,10 @@ export function check({ cwd, tool_input }, model = claude) {
       return { block: true, message: 'Do not push to main. Open a pull request.' };
     }
     for (const source of push.sources) {
+      // "git push origin v1" looks like a branch: ask git what the name is.
+      if (git('tag', '--list', source)) {
+        return { block: true, message: 'Tags are releases: the user pushes a tag.' };
+      }
       const result = checkCommit(dir, git, source, model);
       if (result.block || result.warning) return result;
     }
