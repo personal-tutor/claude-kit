@@ -28,8 +28,17 @@ test('readPush refuses what it cannot review', () => {
   assert.match(readPush('git push --all').refuse, /one branch/);
 });
 
-test('readPush lets a branch be deleted', () => {
-  assert.deepEqual(readPush('git push origin --delete old').sources, []);
+test('readPush refuses force, delete and tag pushes', () => {
+  const cases = {
+    force: ['git push -f', 'git push -uf origin x', 'git push --force-with-lease origin x', 'git push origin +x'],
+    delete: ['git push origin --delete old', 'git push -ud origin x', 'git push origin :old', 'git push --prune origin'],
+    tag: ['git push --tags', 'git push --follow-tags', 'git push origin refs/tags/v1', 'git push origin tag v1'],
+  };
+  for (const [word, commands] of Object.entries(cases)) {
+    for (const command of commands) {
+      assert.match(readPush(command)?.refuse ?? '', new RegExp(word, 'i'), command);
+    }
+  }
 });
 
 test('readPush marks HEAD as the current branch', () => {
@@ -75,4 +84,8 @@ test('readPush skips the options of cd and follows pushd', () => {
 test('readPush skips the value of a push option', () => {
   assert.deepEqual(readPush('git push -o ci.skip origin').sources, ['HEAD']);
   assert.deepEqual(readPush('git push --push-option ci.skip origin feat/x').sources, ['feat/x']);
+});
+
+test('readPush refuses a tag made in the same command', () => {
+  assert.match(readPush('git tag v1 && git push origin v1').refuse, /own command/);
 });

@@ -2,7 +2,7 @@
 // This guards against mistakes, it is not a security boundary.
 
 // Commands that change what HEAD is: the hook runs before them.
-const CHANGES_HEAD = /^(commit|merge|rebase|cherry-pick|switch|checkout|reset|pull)$/;
+const CHANGES_HEAD = /^(commit|merge|rebase|cherry-pick|switch|checkout|reset|pull|tag)$/;
 const PROTECTED = /^(refs\/heads\/)?(main|master)$/;
 // Options of git itself whose value is the next word.
 const TAKES_VALUE = /^(-C|-c|--git-dir|--work-tree|--namespace)$/;
@@ -40,6 +40,13 @@ function program(words) {
   return words.slice(start);
 }
 
+// Pushes that can destroy work or publish a release stay with the user.
+const FORBIDDEN = {
+  'No force push.': /^(--force.*|-[a-z]*f[a-z]*|\+.*)$/,
+  'Do not delete remote branches.': /^(--delete|--prune|-[a-z]*d[a-z]*|:.*)$/,
+  'Tags are releases: the user pushes a tag.': /^(--tags|--follow-tags|tag|(.*:)?refs\/tags\/.*)$/,
+};
+
 // The folder after "cd" or "git -C": an absolute path replaces the old one.
 function join(from, to) {
   if (!from || /^([/~]|[a-z]:)/i.test(to)) return to;
@@ -60,8 +67,9 @@ function readArgs(args, dir) {
   if (refspecs.some((r) => PROTECTED.test(r.split(':').at(-1)))) {
     return { refuse: 'Do not push to main. Open a pull request.' };
   }
-  if (args.includes('--delete') || args.includes('-d')) {
-    return { dir, sources: [], implicit: false };
+  const words = args.filter((a, i) => !PUSH_TAKES_VALUE.test(args[i - 1] ?? ''));
+  for (const [refuse, pattern] of Object.entries(FORBIDDEN)) {
+    if (words.some((word) => pattern.test(word))) return { refuse };
   }
   // One review takes minutes, and the hook has one time limit.
   if (refspecs.length > 1) return { refuse: 'Push one branch at a time.' };
