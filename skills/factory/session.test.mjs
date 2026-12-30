@@ -1,11 +1,11 @@
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { existsSync, mkdtempSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
 
-import { ensureWorktree, readResult, sessionArgs } from './session.mjs';
+import { ensureWorktree, readResult, sessionArgs, sessionEnv } from './session.mjs';
 
 const valueOf = (args, flag) => args[args.indexOf(flag) + 1];
 const settingsOf = (args) => JSON.parse(valueOf(args, '--settings'));
@@ -70,4 +70,18 @@ test('the worktree starts from the fresh main of GitHub and is kept', () => {
   writeFileSync(join(dir, 'work.txt'), 'not committed');
   ensureWorktree(clone, dir, 'main');
   assert.ok(existsSync(join(dir, 'work.txt')));
+});
+
+test('the session is told where Git Bash is, also from inside Git Bash', () => {
+  const root = mkdtempSync(join(tmpdir(), 'git-'));
+  mkdirSync(join(root, 'bin'), { recursive: true });
+  writeFileSync(join(root, 'bin', 'bash.exe'), '');
+  const env = sessionEnv({}, join(root, 'ucrt64', 'libexec', 'git-core'));
+  assert.equal(env.CLAUDE_CODE_GIT_BASH_PATH, join(root, 'bin', 'bash.exe'));
+});
+
+test('a set path and a system without Git Bash are left alone', () => {
+  const set = { CLAUDE_CODE_GIT_BASH_PATH: 'x' };
+  assert.deepEqual(sessionEnv(set, '/usr/lib/git-core'), set);
+  assert.deepEqual(sessionEnv({}, '/usr/lib/git-core'), {});
 });

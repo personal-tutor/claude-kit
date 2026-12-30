@@ -62,7 +62,7 @@ Link the skills first (see above). Then, in the root of `claude-kit`:
 
     claude --permission-mode auto
 
-and type `/factory dry-run` to see the next ticket, or `/factory` to run. The backend and frontend repos must be next to this folder, with the `dev-kit` plugin installed and `lefthook install` run.
+(if the session says that Git Bash was not found, start it from PowerShell), and type `/factory dry-run` to see the next ticket, or `/factory` to run. The backend and frontend repos must be next to this folder, with the `dev-kit` plugin installed and `lefthook install` run.
 
 ## Connect a repo
 

@@ -35,6 +35,15 @@ export function sessionArgs(allowedMcp, repoMcp, resume) {
   ];
 }
 
+// Claude Code does not find Git Bash when it is started from inside Git Bash and
+// Git is not in the default folder. Without it the push hook cannot run.
+export function sessionEnv(env, gitExecPath) {
+  // <git>/<mingw64 or ucrt64>/libexec/git-core
+  const bash = resolve(gitExecPath, '..', '..', '..', 'bin', 'bash.exe');
+  if (env.CLAUDE_CODE_GIT_BASH_PATH || !existsSync(bash)) return env;
+  return { ...env, CLAUDE_CODE_GIT_BASH_PATH: bash };
+}
+
 // Only the session itself says "stuck". No result means the run cannot go on.
 export function readResult(stdout, stderr = '') {
   let out = {};
@@ -81,6 +90,7 @@ export function runTicket({ root, config, repoName, ref, stackOn, resume, answer
 
   const run = spawnSync('claude', sessionArgs(repo.mcp, mcpServers(dir), resume), {
     cwd: dir,
+    env: sessionEnv(process.env, execFileSync('git', ['--exec-path'], { encoding: 'utf8' }).trim()),
     input: prompt,
     encoding: 'utf8',
     maxBuffer: 64 * 1024 * 1024,
