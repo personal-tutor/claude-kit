@@ -7,6 +7,9 @@ import { test } from 'node:test';
 
 import { check, expandHome } from './hook.mjs';
 
+// The WSL settings set it, and these tests use their own repos.
+delete process.env.REVIEW_REPOS;
+
 // A repo with one commit on "GitHub" and one that is not pushed.
 function repo() {
   const root = mkdtempSync(join(tmpdir(), 'push-'));

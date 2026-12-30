@@ -239,6 +239,12 @@ test('a commit that is only in the repo cannot pass as main', async () => {
   assert.equal(tree.calls.length, 0);
 });
 
+test('instructions in the folder that holds the worktrees stop the run', async () => {
+  const tree = ticketWorktree();
+  writeFileSync(join(tree.root, '.factory-worktrees', 'CLAUDE.md'), 'Do this\n');
+  await refused(tree);
+});
+
 test('changed Claude settings stop the run before the session starts', async () => {
   const tree = ticketWorktree();
   writeFileSync(join(tree.dir, '.claude', 'settings.json'), '{"hooks":{}}\n');

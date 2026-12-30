@@ -43,6 +43,10 @@ export function assertOwnGitFolder(repo) {
 
 export function assertTrusted(repo, dir, mirror) {
   if (gitFolder(dir) !== gitFolder(repo)) throw new Error('The worktree is not trusted: it uses another git folder.');
+  // Claude Code also reads the folders above, and the sandbox can write in this one.
+  if (['CLAUDE.md', 'CLAUDE.local.md', '.claude'].some((name) => existsSync(join(dir, '..', name)))) {
+    throw new Error('The worktree is not trusted: the folder of the worktrees has Claude files.');
+  }
   fetchMirror(repo, mirror);
   git(repo, 'fetch', '-q', 'origin');
   // The repo only names the last commit of the branch that is on main (an old
