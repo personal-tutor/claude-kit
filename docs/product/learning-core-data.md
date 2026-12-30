@@ -19,7 +19,7 @@ erDiagram
     TOPIC {
         uuid id
         string name
-        string status "draft, approved, archived"
+        string status "generating, draft, approved, archived"
     }
     SOURCE {
         uuid id
