@@ -6,6 +6,7 @@ Shared Claude Code skills and MCP config.
 
 - `skills/writing-tickets`: how to write GitHub issues.
 - `skills/code-conventions`: general code rules for all project repos.
+- `skills/factory`: the AI factory, which turns ready tickets into pull requests. Start reading at its `SKILL.md`; `factory.json` is its config.
 - `docs/product/`: shared product docs for all repos (main design, topics and sessions).
 - `docs/claude-setup.md`: which Claude Code tools the project uses and how to set up a new computer.
 - `skills/grill-me`, `skills/grilling`: questions a plan before work starts. From [mattpocock/skills](https://github.com/mattpocock/skills) at `688f28b`, MIT license.
@@ -54,6 +55,14 @@ This repo does not install its own plugin. To use the skills from your local fil
     }
 
 Then start a new session. Run it once per clone, and again after you add a skill. Git ignores `.claude/skills/`.
+
+## Run the factory
+
+Link the skills first (see above). Then, in the root of `claude-kit`:
+
+    claude --permission-mode auto
+
+(if the session says that Git Bash was not found, start it from PowerShell), and type `/factory dry-run` to see the next ticket, or `/factory` to run. The backend and frontend repos must be next to this folder, with the `dev-kit` plugin installed and `lefthook install` run.
 
 ## Connect a repo
 

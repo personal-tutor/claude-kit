@@ -50,7 +50,7 @@ Figma: not ready yet. Use a plain neutral layout with no custom visual style.
 
 ## Depends on
 
-- "Nest.js skeleton with GraphQL" (backend#2) for the real health query. Work can start earlier with a fake API.
+- "Nest.js skeleton with GraphQL" (personal-tutor/personal-ai-tutor-backend#2) for the real health query. Work can start earlier with a fake API.
 
 ## Docs
 

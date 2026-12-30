@@ -31,7 +31,7 @@ Issue body, in this order. Write in the language `CLAUDE.md` sets for GitHub.
 | **Design** | Figma link, or "not ready yet" and what to do meanwhile | UI tasks |
 | **Acceptance criteria** | checklist | always |
 | **Proposed tools** | tool, purpose, alternative | the task adds a tool, library or service |
-| **Depends on** | blocking issues, what they block, how to start earlier | always ("Nothing" is valid) |
+| **Depends on** | blockers as issue links (`#2` or `owner/repo#2`) or `Nothing`, then how to start earlier. Every link here counts as a blocker | always |
 | **Docs** | links to design and contracts | always |
 | **Learning notes** | what I will learn, where to start (official docs), questions I should be able to answer | `Owner: me` |
 

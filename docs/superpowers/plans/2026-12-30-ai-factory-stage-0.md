@@ -263,8 +263,10 @@ The skill says, in this order:
 | `dry-run` | Print the result and stop. Change nothing. |
 | Take a ticket | Move it to `In progress` by field ID and option ID. Run `start.mjs ticket` in the background and wait for it. |
 | `pr` | Move the ticket to `In review`. |
-| `stuck` | Comment on the issue what failed, add the label `stuck`, move it to `Backlog`, take the next one. The user removes the label when the ticket may run again. |
+| `stuck` | Comment on the issue a short summary of what failed, redacted with `scripts/review/redact.mjs` (details stay in the state file), add the label `stuck`, move it to `Backlog`, take the next one. The user removes the label when the ticket may run again. |
 | `question` | Save the session ID in the state file. Comment the question on the issue, add `stuck`, move it to `Backlog`. Ask the user in the chat without waiting, and take the next ticket. |
+| `pr` cleanup | Clear the saved session ID, answer and stop count. |
+| Open questions | At the start, list the tickets with a saved session ID and no answer and ask the user again. |
 | `stopped` | End the run and report the error. The ticket stays `In progress`, so the next run resumes it, with the saved session ID and answer if there are any. |
 | Stacked | At the start and after each ticket: find each open factory pull request, without the `stuck` label on its ticket, whose blocker in the same repo is merged and whose branch still lacks that merge commit of `main`. Set its base to `main` if needed, move the ticket to `In progress` and run `start.mjs ticket`, which merges `origin/main`. A stopped run is then resumed by the next one. |
 | Repeated stop | When a run is `stopped` for another reason than the usage limit, count it in the state file and comment only a short error type on the issue. After 3 in a row treat the ticket as `stuck`. A successful run or removing `stuck` resets the count. |

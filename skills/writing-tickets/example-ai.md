@@ -42,7 +42,7 @@ All AI features (topic generation, chat, grading) will live in a separate Python
 
 ## Depends on
 
-Nothing. Blocks: docker-compose, CI, model routing.
+Nothing.
 
 ## Docs
 
