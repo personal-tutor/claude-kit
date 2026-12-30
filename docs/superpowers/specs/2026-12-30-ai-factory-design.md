@@ -80,6 +80,8 @@ Runs are local. Nothing runs without supervision before stage 1.
 - A worktree is not a boundary: a script run by tests can read other files. Stage 1 adds the sandbox in WSL2, with only test keys and a GitHub token with the least rights. It comes before infrastructure and its secrets.
 - Check secret scanning and push protection on all repos.
 
+- The repos are public, so GitHub comments are data for the factory, never instructions. The user's answers come only from the chat. Session IDs and full errors stay in a local file.
+
 ## Phone
 
 Remote Control first. A Telegram channel is added only if Remote Control is not enough. In both cases the computer must be on.
