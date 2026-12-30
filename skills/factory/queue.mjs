@@ -52,7 +52,9 @@ function check(ticket, blockers, byRef) {
   return stacks ? { stackOn: first } : { why: `waits for ${open.join(', ')}` };
 }
 
-export function pickNext(tickets, limit) {
+// "repos" are the names the factory works in. Tickets of other repos only block.
+export function pickNext(tickets, limit, repos) {
+  const ours = (t) => !repos || repos.includes(repoOf(t.ref).split('/')[1]);
   const byRef = new Map(tickets.map((t) => [t.ref, t]));
   const parsed = new Map(tickets.map((t) => [t.ref, parseTicket(t.body, repoOf(t.ref))]));
   const unblocks = (ref) =>
@@ -65,7 +67,7 @@ export function pickNext(tickets, limit) {
   const skipped = [];
   const startable = (status) =>
     tickets
-      .filter((t) => t.state === 'open' && t.status === status && parsed.get(t.ref).owner === 'Claude')
+      .filter((t) => ours(t) && t.state === 'open' && t.status === status && parsed.get(t.ref).owner === 'Claude')
       .sort(order)
       .flatMap((t) => {
         const { why, stackOn } = check(t, parsed.get(t.ref).blockers, byRef);
@@ -75,7 +77,7 @@ export function pickNext(tickets, limit) {
 
   const [resumed] = startable('In progress');
   const [ready] = startable('Ready');
-  const waiting = countWaiting(tickets);
+  const waiting = countWaiting(tickets.filter(ours));
   const full = !resumed && waiting >= limit;
   const next = resumed ?? (full ? null : ready ?? null);
   let reason = next ? '' : 'No ticket can start.';

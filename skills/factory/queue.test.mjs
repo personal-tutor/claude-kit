@@ -120,12 +120,15 @@ test('with equal priority the ticket that unblocks more goes first', () => {
 });
 
 test('start.mjs next prints the result', () => {
-  const file = join(mkdtempSync(join(tmpdir(), 'factory-')), 'tickets.json');
-  writeFileSync(file, JSON.stringify([ticket(1)]));
-  const run = spawnSync(process.execPath, [join(import.meta.dirname, 'start.mjs'), 'next', file, '4'], {
+  const dir = mkdtempSync(join(tmpdir(), 'factory-'));
+  const file = join(dir, 'tickets.json');
+  writeFileSync(join(dir, 'factory.json'), JSON.stringify({ limits: { waitingFeatures: 4 }, repos: [{ name: 'r' }] }));
+  writeFileSync(file, JSON.stringify([ticket(1, { ref: 'o/infra#1' }), ticket(2)]));
+  const run = spawnSync(process.execPath, [join(import.meta.dirname, 'start.mjs'), 'next', file], {
+    cwd: dir,
     encoding: 'utf8',
   });
-  assert.equal(JSON.parse(run.stdout).next.ref, 'o/r#1');
+  assert.equal(JSON.parse(run.stdout).next.ref, 'o/r#2');
 });
 
 test('the parent issue itself does not keep its feature open', () => {
@@ -135,4 +138,15 @@ test('the parent issue itself does not keep its feature open', () => {
 
 test('a short repo name is not silently lost', () => {
   assert.equal(parseTicket(body('Claude', '#4 and backend#2'), 'o/r').blockers, null);
+});
+
+test('a closed blocker of a repo outside the factory unblocks', () => {
+  const outside = ticket(1, { ref: 'o/infra#1', state: 'closed', status: 'Done' });
+  assert.equal(pickNext([outside, ticket(2, after('o/infra#1'))], 4, ['r']).next.ref, 'o/r#2');
+});
+
+test('a ticket of a repo outside the factory is not taken and not counted', () => {
+  const tickets = [ticket(1, { ref: 'o/infra#1' }), ticket(2, { ref: 'o/infra#2', status: 'In review' })];
+  const result = pickNext(tickets, 4, ['r']);
+  assert.deepEqual([result.next, result.waiting], [null, 0]);
 });

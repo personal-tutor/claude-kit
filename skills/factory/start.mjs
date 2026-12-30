@@ -1,5 +1,5 @@
 // Start here: the only script of the factory that is run. SKILL.md says when.
-//   node start.mjs next <tickets.json> <limit>
+//   node start.mjs next <tickets.json>
 //   node start.mjs ticket <repoName> <ref> [stackOnBranch]
 //   node start.mjs ticket <repoName> <ref> --resume <sessionId>   (answer on stdin)
 import { readFileSync } from 'node:fs';
@@ -12,8 +12,10 @@ const print = (value) => console.log(JSON.stringify(value, null, 2));
 const [command, ...args] = process.argv.slice(2);
 
 if (command === 'next') {
-  const [file, limit] = args;
-  print(pickNext(JSON.parse(readFileSync(file, 'utf8')), Number(limit)));
+  const [file] = args;
+  const { limits, repos } = JSON.parse(readFileSync('factory.json', 'utf8'));
+  const tickets = JSON.parse(readFileSync(file, 'utf8'));
+  print(pickNext(tickets, limits.waitingFeatures, repos.map((r) => r.name)));
 } else if (command === 'ticket') {
   const [repoName, ref, third, sessionId] = args;
   const resume = third === '--resume' ? sessionId : undefined;
