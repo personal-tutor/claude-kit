@@ -7,6 +7,7 @@ import { fileURLToPath } from 'node:url';
 import { isDeepStrictEqual } from 'node:util';
 
 const REPOS = [
+  '.github',
   'claude-kit',
   'personal-ai-tutor-backend',
   'personal-ai-tutor-frontend',
