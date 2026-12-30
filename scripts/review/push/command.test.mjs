@@ -85,3 +85,7 @@ test('readPush skips the value of a push option', () => {
   assert.deepEqual(readPush('git push -o ci.skip origin').sources, ['HEAD']);
   assert.deepEqual(readPush('git push --push-option ci.skip origin feat/x').sources, ['feat/x']);
 });
+
+test('readPush refuses a tag made in the same command', () => {
+  assert.match(readPush('git tag v1 && git push origin v1').refuse, /own command/);
+});

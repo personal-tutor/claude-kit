@@ -115,7 +115,14 @@ export function check({ cwd, tool_input }, model = claude) {
     }
     for (const source of push.sources) {
       // "git push origin v1" looks like a branch: ask git what the name is.
-      if (git('rev-parse', '--symbolic-full-name', source).startsWith('refs/tags/')) {
+      let name;
+      try {
+        name = git('rev-parse', '--verify', '--symbolic-full-name', source);
+      } catch {
+        // What cannot be looked up cannot be reviewed.
+        return { block: true, message: `Git does not know "${source}". Push an existing branch.` };
+      }
+      if (name.startsWith('refs/tags/')) {
         return { block: true, message: 'Tags are releases: the user pushes a tag.' };
       }
       const result = checkCommit(dir, git, source, model);

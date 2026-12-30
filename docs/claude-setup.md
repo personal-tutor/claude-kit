@@ -21,7 +21,7 @@ Nothing is added without agreement. Check the tool again before you connect it, 
 | Playwright MCP | frontend | check the UI in a browser |
 | Neon MCP (read only) | backend | look at the database schema and data |
 
-Permission rules in `.claude/settings.json` of each repo block merge, deploy, reading secrets, and force, delete and tag pushes. Claude may push branches, and a hook of the `dev-kit` plugin reviews each push.
+Permission rules in `.claude/settings.json` of each repo block merge, deploy and reading secrets. Force, delete and tag pushes are refused by the push hook, and the rules deny their common forms as a second guard. Claude may push branches, and a hook of the `dev-kit` plugin reviews each push.
 
 ## Set up on a new computer
 

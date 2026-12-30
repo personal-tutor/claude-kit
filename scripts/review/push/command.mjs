@@ -2,7 +2,7 @@
 // This guards against mistakes, it is not a security boundary.
 
 // Commands that change what HEAD is: the hook runs before them.
-const CHANGES_HEAD = /^(commit|merge|rebase|cherry-pick|switch|checkout|reset|pull)$/;
+const CHANGES_HEAD = /^(commit|merge|rebase|cherry-pick|switch|checkout|reset|pull|tag)$/;
 const PROTECTED = /^(refs\/heads\/)?(main|master)$/;
 // Options of git itself whose value is the next word.
 const TAKES_VALUE = /^(-C|-c|--git-dir|--work-tree|--namespace)$/;

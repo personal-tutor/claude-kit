@@ -180,3 +180,10 @@ test('a push of a tag by its name is blocked', () => {
   assert.equal(result.block, true);
   assert.match(result.message, /tag/i);
 });
+
+test('a name that git does not know is blocked, not passed', () => {
+  const { root } = repo();
+  const result = check(input(root, 'git push origin no-such-name'), model([]));
+  assert.equal(result.block, true);
+  assert.match(result.message, /no-such-name/);
+});
