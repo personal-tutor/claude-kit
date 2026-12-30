@@ -37,11 +37,25 @@ test('"Nothing" means no blockers', () => {
   assert.deepEqual(parseTicket(body('me', 'Nothing.'), 'o/r'), { owner: 'me', blockers: [] });
 });
 
+test('"Nothing" as a list item means no blockers', () => {
+  for (const depends of ['- Nothing', '* Nothing.', '+ Nothing']) {
+    assert.deepEqual(parseTicket(body('Claude', depends), 'o/r').blockers, [], depends);
+  }
+});
+
+test('a section that cannot be read gets its own skip reason', () => {
+  for (const depends of ['The login work.', '- The login work.', '', '#4 and backend#2']) {
+    const result = pickNext([ticket(1, after(depends))], 4);
+    assert.equal(result.next, null, depends);
+    assert.deepEqual(result.skipped, [{ ref: 'o/r#1', why: 'cannot read the "Depends on" section' }], depends);
+  }
+});
+
 test('a ticket without the section is not taken', () => {
   const bare = ticket(1, { body: '**Owner:** Claude' });
   assert.equal(parseTicket(bare.body, 'o/r').blockers, null);
   assert.equal(next([bare]), null);
-  assert.deepEqual(skippedRefs([bare]), ['o/r#1']);
+  assert.deepEqual(pickNext([bare], 4).skipped, [{ ref: 'o/r#1', why: 'no "Depends on" section' }]);
 });
 
 test('Windows line ends parse the same', () => {
