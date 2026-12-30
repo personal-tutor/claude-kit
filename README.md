@@ -31,7 +31,7 @@ To release a change of the workflow, the rules or the script:
 
 ## Review before push
 
-When Claude runs `git push`, a hook (`scripts/review/push/`) reviews the commits that are not on GitHub yet, in a new read-only session with the same `docs/review-rules.md`.
+When Claude runs `git push`, a hook (`scripts/review/push/`) reviews the commits that are not on GitHub yet, in a new read-only session (model `sonnet`) with the same `docs/review-rules.md`.
 
 - `high`: blocked. A second session first tries to disprove the finding.
 - `medium` and `low`: the first push is stopped with the list. Pushing the same commit again passes.

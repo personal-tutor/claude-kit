@@ -23,6 +23,24 @@ const SETTINGS = {
   },
 };
 
+// Fast on purpose: it runs before every push. CI has the stronger model.
+const MODEL = 'sonnet';
+
+export const cliArgs = (schema) => [
+  '-p',
+  '--model', MODEL,
+  '--output-format', 'json',
+  '--json-schema', JSON.stringify(schema),
+  '--tools', 'Read,Grep,Glob',
+  '--allowedTools', 'Read,Grep,Glob',
+  '--permission-mode', 'dontAsk',
+  '--strict-mcp-config',
+  // No user or project settings: no hooks and no plugins in the reviewer.
+  '--setting-sources', '',
+  '--settings', JSON.stringify(SETTINGS),
+  '--no-session-persistence',
+];
+
 function ask(dir, prompt, property, items) {
   const schema = {
     type: 'object',
@@ -31,19 +49,7 @@ function ask(dir, prompt, property, items) {
   };
   const run = spawnSync(
     'claude',
-    [
-      '-p',
-      '--output-format', 'json',
-      '--json-schema', JSON.stringify(schema),
-      '--tools', 'Read,Grep,Glob',
-      '--allowedTools', 'Read,Grep,Glob',
-      '--permission-mode', 'dontAsk',
-      '--strict-mcp-config',
-      // No user or project settings: no hooks and no plugins in the reviewer.
-      '--setting-sources', '',
-      '--settings', JSON.stringify(SETTINGS),
-      '--no-session-persistence',
-    ],
+    cliArgs(schema),
     { cwd: dir, input: prompt, encoding: 'utf8', timeout: 8 * 60 * 1000, maxBuffer: 32 * 1024 * 1024 },
   );
   if (run.error) throw run.error;
