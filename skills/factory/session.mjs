@@ -18,11 +18,12 @@ const SCHEMA = {
   required: ['outcome', 'pr', 'summary', 'decisions', 'howToCheck', 'question'],
 };
 
-export function sessionArgs(allowedMcp, repoMcp, resume) {
+// "servers" come from .mcp.json files. Nothing else is loaded: no server of a
+// plugin, of the user settings or of claude.ai.
+export function sessionArgs(allowedMcp, servers, resume) {
+  const mcpServers = Object.fromEntries(Object.entries(servers).filter(([name]) => allowedMcp.includes(name)));
   const settings = {
-    // Only the MCP servers of the config and of the plugin.
     disableClaudeAiConnectors: true,
-    disabledMcpjsonServers: repoMcp.filter((name) => !allowedMcp.includes(name)),
     // It would stop and ask the user to write a part of the code.
     enabledPlugins: { 'learning-output-style@claude-plugins-official': false },
   };
@@ -33,6 +34,10 @@ export function sessionArgs(allowedMcp, repoMcp, resume) {
     '--permission-mode', 'auto',
     '--permission-prompts', 'none',
     '--settings', JSON.stringify(settings),
+    // It can publish pages outside GitHub.
+    '--disallowedTools', 'mcp__claude-artifacts',
+    '--strict-mcp-config',
+    '--mcp-config', JSON.stringify({ mcpServers }),
     ...(resume ? ['--resume', resume] : []),
   ];
 }
@@ -70,7 +75,7 @@ export function ensureWorktree(repo, dir, branch) {
 
 function mcpServers(dir) {
   const file = join(dir, '.mcp.json');
-  return existsSync(file) ? Object.keys(JSON.parse(readFileSync(file, 'utf8')).mcpServers ?? {}) : [];
+  return existsSync(file) ? (JSON.parse(readFileSync(file, 'utf8')).mcpServers ?? {}) : {};
 }
 
 export function runTicket({ root, config, repoName, ref, stackOn, resume, answer, run = spawnSync }) {
@@ -90,7 +95,9 @@ export function runTicket({ root, config, repoName, ref, stackOn, resume, answer
         `Checks:\n${repo.checks.map((check) => `- ${check}`).join('\n')}`,
       ].join('\n\n');
 
-  const session = run('claude', sessionArgs(repo.mcp, mcpServers(dir), resume), {
+  // github and context7 are defined in claude-kit, the others in the repo.
+  const servers = { ...mcpServers(root), ...mcpServers(dir) };
+  const session = run('claude', sessionArgs(repo.mcp, servers, resume), {
     cwd: dir,
     env: sessionEnv(process.env, execFileSync('git', ['--exec-path'], { encoding: 'utf8' }).trim()),
     input: prompt,

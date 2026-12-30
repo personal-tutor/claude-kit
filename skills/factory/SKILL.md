@@ -41,7 +41,7 @@ At the start and after each ticket, run `git -C <repo path> fetch origin`, then 
 Take, in this order: a ticket with an answer from the user, a stacked pull request, then `next`.
 
 1. Set `started` in the state file, then move it to `In progress`: `projects_write`, `update_project_item` with the `item_id` and `updated_field: {"id": <statusField>, "value": "<option id>"}`. The field name form fails.
-2. Run in the background and wait. Remove a sent `answer` and its `question` from the state file, so they are not sent again:
+2. Run in the background and wait. Keep a sent `answer` until the result is not `stopped`, then remove it and its `question`, so it is sent once and never lost:
    - `node <this folder>/start.mjs ticket <repo name> <ref> [branch of stackOn]`
    - with a saved session and answer: `node <this folder>/start.mjs ticket <repo name> <ref> --resume <sessionId>`, the answer on stdin.
 3. Save `sessionId` in the state file.

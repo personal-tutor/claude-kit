@@ -10,22 +10,25 @@ import { ensureWorktree, readResult, runTicket, sessionArgs, sessionEnv } from '
 const valueOf = (args, flag) => args[args.indexOf(flag) + 1];
 const settingsOf = (args) => JSON.parse(valueOf(args, '--settings'));
 
-test('servers that are not allowed are switched off', () => {
-  const args = sessionArgs(['playwright'], ['playwright', 'figma', 'stitch']);
-  assert.deepEqual(settingsOf(args).disabledMcpjsonServers, ['figma', 'stitch']);
+test('only the allowed servers of the files are loaded', () => {
+  const servers = { playwright: { command: 'p' }, stitch: { url: 's' } };
+  const args = sessionArgs(['playwright', 'github'], servers);
+  assert.ok(args.includes('--strict-mcp-config'));
+  assert.deepEqual(JSON.parse(valueOf(args, '--mcp-config')), { mcpServers: { playwright: { command: 'p' } } });
 });
 
 test('an answer continues the same session', () => {
-  assert.equal(valueOf(sessionArgs([], [], 'abc'), '--resume'), 'abc');
-  assert.ok(!sessionArgs([], []).includes('--resume'));
+  assert.equal(valueOf(sessionArgs([], {}, 'abc'), '--resume'), 'abc');
+  assert.ok(!sessionArgs([], {}).includes('--resume'));
 });
 
 test('the learning style is off and the project is loaded', () => {
-  const args = sessionArgs([], ['neon']);
+  const args = sessionArgs([], { neon: {} });
   assert.equal(settingsOf(args).enabledPlugins['learning-output-style@claude-plugins-official'], false);
   assert.ok(!args.includes('--bare') && !args.includes('--setting-sources'));
   assert.equal(settingsOf(args).disableClaudeAiConnectors, true);
   assert.ok(!args.includes('--no-session-persistence'));
+  assert.equal(valueOf(args, '--disallowedTools'), 'mcp__claude-artifacts');
   assert.equal(valueOf(args, '--permission-mode'), 'auto');
   assert.equal(valueOf(args, '--permission-prompts'), 'none');
 });

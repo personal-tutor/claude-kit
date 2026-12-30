@@ -21,13 +21,13 @@
     {
       "name": "personal-ai-tutor-backend",
       "path": "../personal-ai-tutor-backend",
-      "mcp": [],
+      "mcp": ["github", "context7"],
       "checks": ["pnpm install --frozen-lockfile", "pnpm typecheck", "pnpm lint", "pnpm format:check", "pnpm test", "pnpm test:e2e", "pnpm build"]
     },
     {
       "name": "personal-ai-tutor-frontend",
       "path": "../personal-ai-tutor-frontend",
-      "mcp": ["playwright"],
+      "mcp": ["github", "context7", "playwright"],
       "checks": ["pnpm install --frozen-lockfile", "pnpm codegen", "pnpm typecheck", "pnpm lint", "pnpm format:check", "pnpm test", "pnpm build"]
     }
   ]
