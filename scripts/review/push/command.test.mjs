@@ -31,3 +31,31 @@ test('readPush refuses what it cannot review', () => {
 test('readPush lets a branch be deleted', () => {
   assert.deepEqual(readPush('git push origin --delete old').sources, []);
 });
+
+test('readPush marks HEAD as the current branch', () => {
+  assert.equal(readPush('git push origin HEAD').implicit, true);
+  assert.equal(readPush('git push -u origin @').implicit, true);
+  assert.equal(readPush('git push origin HEAD:feat/y').implicit, false);
+});
+
+test('readPush refuses two pushes or two branches at once', () => {
+  assert.match(readPush('git push origin feat/a && git push origin main').refuse, /one/i);
+  assert.match(readPush('git push origin feat/a feat/b').refuse, /one branch/i);
+});
+
+test('readPush does not read the target of a redirect', () => {
+  for (const command of ['git push origin > /dev/null', 'git push origin 2>$null', 'git push origin 2>&1']) {
+    assert.deepEqual(readPush(command).sources, ['HEAD'], command);
+  }
+});
+
+test('readPush joins folders', () => {
+  assert.equal(readPush('cd /e/work && cd repo && git push').dir, '/e/work/repo');
+  assert.equal(readPush('cd /e/work && git -C repo push').dir, '/e/work/repo');
+  assert.equal(readPush('cd a && git -C /e/b push').dir, '/e/b');
+});
+
+test('readPush sees a push after other git options', () => {
+  assert.match(readPush('git --no-pager push origin main').refuse, /main/);
+  assert.match(readPush('git --git-dir x/.git push origin main').refuse, /main/);
+});

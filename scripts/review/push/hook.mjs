@@ -1,7 +1,8 @@
 // PreToolUse hook: reviews what Claude is about to push.
 // Exit code 2 blocks the command, and Claude reads the text on stderr.
 import { execFileSync } from 'node:child_process';
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -9,18 +10,42 @@ import { claude } from './claude.mjs';
 import { readPush } from './command.mjs';
 import { decide } from './decide.mjs';
 
-const EMPTY_TREE = '4b825dc642cb6eb9a060e54bf8d69288fbee4904';
 const PASS = { block: false };
 
 // Git Bash writes "/e/dir" for "e:/dir".
 const fromShell = (dir) =>
   process.platform === 'win32' ? dir.replace(/^\/([a-z])(\/|$)/i, '$1:/') : dir;
 
+// The reviewer gets its own checkout of the commit: the working tree of the
+// session can be on another branch or have changes that are not pushed.
+function withCheckout(git, sha, run) {
+  const dir = join(mkdtempSync(join(tmpdir(), 'review-')), 'repo');
+  git('worktree', 'add', '-q', '--detach', dir, sha);
+  try {
+    return run(dir);
+  } finally {
+    git('worktree', 'remove', '--force', dir);
+  }
+}
+
+function review(dir, diff, model) {
+  const findings = model.review(dir, diff);
+  const high = findings.filter((f) => f.severity === 'high');
+  if (high.length === 0) return findings;
+  let standing = high.map((_, i) => i);
+  try {
+    standing = model.verify(dir, diff, high);
+  } catch {
+    // Not checked, so all of them stay.
+  }
+  return findings.filter((f) => f.severity !== 'high' || standing.includes(high.indexOf(f)));
+}
+
 function checkCommit(dir, git, source, model) {
   const sha = git('rev-parse', `${source}^{commit}`);
-  // Commits that are on no remote, and "-<sha>" rows for where they start.
-  const rows = git('rev-list', '--boundary', sha, '--not', '--remotes').split('\n').filter(Boolean);
-  if (!rows.some((row) => !row.startsWith('-'))) return PASS;
+  // Nothing to review when every commit is already on a remote.
+  const unpushed = [sha, '--not', '--remotes'];
+  if (!git('rev-list', ...unpushed)) return PASS;
 
   const folder = resolve(dir, git('rev-parse', '--git-common-dir'), 'claude-review');
   const cache = join(folder, `${sha}.json`);
@@ -33,19 +58,10 @@ function checkCommit(dir, git, source, model) {
 
   let findings = saved?.findings;
   if (!findings) {
-    const base = rows.find((row) => row.startsWith('-'))?.slice(1) ?? EMPTY_TREE;
-    const diff = git('diff', base, sha);
-    findings = model.review(dir, diff);
-    const high = findings.filter((f) => f.severity === 'high');
-    if (high.length > 0) {
-      let standing = high.map((_, i) => i);
-      try {
-        standing = model.verify(dir, diff, high);
-      } catch {
-        // Not checked, so all of them stay.
-      }
-      findings = findings.filter((f) => f.severity !== 'high' || standing.includes(high.indexOf(f)));
-    }
+    // The patch of each new commit. A merge shows only what was resolved by
+    // hand, so changes that came from main are not reviewed again.
+    const diff = git('log', '--reverse', '-p', '--cc', '--format=commit %h %s', ...unpushed);
+    findings = withCheckout(git, sha, (checkout) => review(checkout, diff, model));
   }
 
   const result = decide(findings, saved?.state ?? null);

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { mkdtempSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
@@ -98,4 +98,31 @@ test('the script blocks a push to main with exit code 2', () => {
   }
   assert.equal(error.status, 2);
   assert.match(String(error.stderr), /main/);
+});
+
+test('changes merged from main are not reviewed', () => {
+  const { root, git, commit } = repo();
+  git('update-ref', 'refs/remotes/origin/feat/x', 'HEAD');
+  git('switch', '-q', '-c', 'other', 'HEAD~1');
+  writeFileSync(join(root, 'b.txt'), 'from-main');
+  git('add', '.');
+  git('commit', '-qm', 'main work');
+  git('update-ref', 'refs/remotes/origin/main', 'HEAD');
+  git('switch', '-q', 'feat/x');
+  git('merge', '-q', '--no-edit', 'other');
+  commit('mine');
+  const fake = model([]);
+  check(input(root), fake);
+  assert.match(fake.calls[0], /\+mine/);
+  assert.doesNotMatch(fake.calls[0], /from-main/);
+});
+
+test('the reviewer reads the pushed commit, not the working tree', () => {
+  const { root } = repo();
+  writeFileSync(join(root, 'a.txt'), 'not committed');
+  let seen;
+  check(input(root), {
+    review: (dir) => ((seen = readFileSync(join(dir, 'a.txt'), 'utf8')), []),
+  });
+  assert.equal(seen, 'two');
 });

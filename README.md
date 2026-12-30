@@ -18,7 +18,7 @@ Claude reviews every pull request and writes one summary comment and inline comm
 
 - `.github/workflows/claude-review.yml`: the shared workflow. Each repo calls it from `.github/workflows/review.yml`.
 - `docs/review-rules.md`: what the review looks for.
-- `scripts/review/`: posts the result (`post.mjs`) and shows why a run failed (`error.mjs`). Tests: `node --test "scripts/review/*.test.mjs"`.
+- `scripts/review/`: posts the result (`post.mjs`) and shows why a run failed (`error.mjs`). Tests: `node --test "scripts/review/**/*.test.mjs"`.
 - Secret `CLAUDE_CODE_OAUTH_TOKEN` (organization): create it with `claude setup-token`.
 - To switch the review off in all repos, set the organization variable `AI_REVIEW` to `off`.
 - Draft pull requests, forks and Dependabot are skipped.

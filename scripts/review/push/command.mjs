@@ -4,17 +4,28 @@
 // Commands that change what HEAD is: the hook runs before them.
 const CHANGES_HEAD = /^(commit|merge|rebase|cherry-pick|switch|checkout|reset|pull)$/;
 const PROTECTED = /^(refs\/heads\/)?(main|master)$/;
+// Options of git itself whose value is the next word.
+const TAKES_VALUE = /^(-C|-c|--git-dir|--work-tree|--namespace)$/;
 
 // Splits into commands and words. A quoted text stays one word.
 function split(command) {
   const commands = [[]];
-  const pattern = /"((?:\\.|[^"\\])*)"|'([^']*)'|(\d*>&?\d*)|(&&|\|\||[;|&\n(){}])|([^\s"';|&(){}<>]+)/g;
+  const pattern = /"((?:\\.|[^"\\])*)"|'([^']*)'|(\d*>>?&?\d*|<)|(&&|\|\||[;|&\n(){}])|([^\s"';|&(){}<>]+)/g;
   // The text of a here-document is data, not commands.
   const code = command.replace(/<<-?\s*['"]?(\w+)['"]?[\s\S]*?\n\1\b/g, '');
+  let target = false;
   for (const [, double, single, redirect, separator, word] of code.matchAll(pattern)) {
-    if (redirect) continue;
-    if (separator) commands.push([]);
-    else commands.at(-1).push(double ?? single ?? word);
+    if (redirect) {
+      // "> file" has its target in the next word, "2>&1" has none.
+      target = !/&\d/.test(redirect);
+    } else if (separator) {
+      commands.push([]);
+      target = false;
+    } else if (target) {
+      target = false;
+    } else {
+      commands.at(-1).push(double ?? single ?? word);
+    }
   }
   return commands;
 }
@@ -24,6 +35,12 @@ function program(words) {
   let start = 0;
   while (/^(do|then|else|timeout|\d+[smh]?|\w+=.*)$/.test(words[start] ?? '')) start += 1;
   return words.slice(start);
+}
+
+// The folder after "cd" or "git -C": an absolute path replaces the old one.
+function join(from, to) {
+  if (!from || /^([/~]|[a-z]:)/i.test(to)) return to;
+  return `${from}/${to}`;
 }
 
 function readArgs(args, dir) {
@@ -38,33 +55,39 @@ function readArgs(args, dir) {
   if (refspecs.some((r) => PROTECTED.test(r.split(':').at(-1)))) {
     return { refuse: 'Do not push to main. Open a pull request.' };
   }
-  const deletes = args.includes('--delete') || args.includes('-d');
-  const sources = refspecs.map((r) => r.split(':')[0]).filter(Boolean);
-  return {
-    dir,
-    sources: deletes ? [] : refspecs.length ? sources : ['HEAD'],
-    implicit: refspecs.length === 0,
-  };
+  if (args.includes('--delete') || args.includes('-d')) {
+    return { dir, sources: [], implicit: false };
+  }
+  // One review takes minutes, and the hook has one time limit.
+  if (refspecs.length > 1) return { refuse: 'Push one branch at a time.' };
+  const [refspec] = refspecs;
+  // Without a destination, git pushes to the current branch.
+  const implicit = !refspec || refspec === 'HEAD' || refspec === '@';
+  const source = (refspec ?? 'HEAD').split(':')[0];
+  return { dir, sources: source ? [source] : [], implicit };
 }
 
 // Returns null when there is no push.
 export function readPush(command) {
   let dir = null;
   let changed = false;
+  let push = null;
   for (const words of split(command)) {
     const [name, ...rest] = program(words);
-    if (name === 'cd' || name === 'Set-Location') dir = rest[0] ?? dir;
+    if ((name === 'cd' || name === 'Set-Location') && rest[0]) dir = join(dir, rest[0]);
     if (name !== 'git') continue;
     let at = 0;
     let folder = dir;
-    while (rest[at] === '-C' || rest[at] === '-c') {
-      if (rest[at] === '-C') folder = rest[at + 1];
-      at += 2;
+    while (rest[at]?.startsWith('-')) {
+      if (rest[at] === '-C') folder = join(folder, rest[at + 1] ?? '.');
+      at += TAKES_VALUE.test(rest[at]) ? 2 : 1;
     }
     if (CHANGES_HEAD.test(rest[at])) changed = true;
     if (rest[at] !== 'push') continue;
     if (changed) return { refuse: 'Run git push as its own command, after the commit.' };
-    return readArgs(rest.slice(at + 1), folder);
+    if (push) return { refuse: 'Run one git push in a command.' };
+    push = readArgs(rest.slice(at + 1), folder);
+    if (push.refuse) return push;
   }
-  return null;
+  return push;
 }
