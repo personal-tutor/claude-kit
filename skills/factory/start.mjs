@@ -16,6 +16,10 @@ if (command === 'next') {
   const { limits, repos, authors } = JSON.parse(readFileSync('factory.json', 'utf8'));
   const tickets = JSON.parse(readFileSync(file, 'utf8'));
   print(pickNext(tickets, limits.waitingFeatures, repos.map((r) => r.name), authors ?? []));
+} else if (command === 'ticket' && args[2] === '--resume' && !args[3]) {
+  // Without it a new session would start and the answer would be lost.
+  console.error('--resume needs a session ID.');
+  process.exitCode = 1;
 } else if (command === 'ticket') {
   const [repoName, ref, third, sessionId] = args;
   const resume = third === '--resume' ? sessionId : undefined;
