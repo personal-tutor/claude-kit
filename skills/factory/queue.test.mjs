@@ -1,0 +1,134 @@
+import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
+import { mkdtempSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { test } from 'node:test';
+
+import { parseTicket, pickNext } from './queue.mjs';
+
+const body = (owner, depends) =>
+  `**Owner:** ${owner}\n\n## Problem\n\nx #50\n\n## Depends on\n\n${depends}\n\n## Docs\n\nsee #60`;
+
+const ticket = (number, more = {}) => ({
+  ref: `o/r#${number}`,
+  body: body('Claude', 'Nothing'),
+  state: 'open',
+  status: 'Ready',
+  priority: null,
+  parent: null,
+  labels: [],
+  ...more,
+});
+const after = (refs) => ({ body: body('Claude', refs) });
+const next = (tickets, limit = 4) => pickNext(tickets, limit).next;
+const skippedRefs = (tickets) => pickNext(tickets, 4).skipped.map((s) => s.ref);
+
+const full = body('Claude', 'https://github.com/o/a/issues/2, o/r#3 and #4.');
+const three = { owner: 'Claude', blockers: ['o/a#2', 'o/r#3', 'o/r#4'] };
+
+test('reads the owner and the blockers of the section only', () => {
+  assert.deepEqual(parseTicket(full, 'o/r'), three);
+});
+
+test('"Nothing" means no blockers', () => {
+  assert.deepEqual(parseTicket(body('me', 'Nothing.'), 'o/r'), { owner: 'me', blockers: [] });
+});
+
+test('a ticket without the section is not taken', () => {
+  const bare = ticket(1, { body: '**Owner:** Claude' });
+  assert.equal(parseTicket(bare.body, 'o/r').blockers, null);
+  assert.equal(next([bare]), null);
+  assert.deepEqual(skippedRefs([bare]), ['o/r#1']);
+});
+
+test('Windows line ends parse the same', () => {
+  assert.deepEqual(parseTicket(full.replaceAll('\n', '\r\n'), 'o/r'), three);
+});
+
+test('a link in prose is a blocker', () => {
+  const text = body('Claude', 'Start early with mocks, see #9.');
+  assert.deepEqual(parseTicket(text, 'o/r').blockers, ['o/r#9']);
+});
+
+test('a stuck ticket is never taken', () => {
+  const tickets = [ticket(1, { labels: ['stuck'] })];
+  assert.equal(next(tickets), null);
+  assert.deepEqual(skippedRefs(tickets), ['o/r#1']);
+});
+
+test('a ticket of the user is never taken', () => {
+  assert.equal(next([ticket(1, { body: body('me', 'Nothing') })]), null);
+});
+
+test('a blocker that is not on the board counts as open', () => {
+  assert.equal(next([ticket(1, after('#99'))]), null);
+});
+
+test('two tickets that block each other are both skipped', () => {
+  const tickets = [ticket(1, after('#2')), ticket(2, after('#1'))];
+  assert.equal(next(tickets), null);
+  assert.deepEqual(skippedRefs(tickets), ['o/r#1', 'o/r#2']);
+});
+
+test('a ticket in progress is resumed first', () => {
+  const tickets = [ticket(1, { priority: 'Urgent' }), ticket(2, { status: 'In progress' })];
+  assert.deepEqual(next(tickets), { ref: 'o/r#2', resume: true, stackOn: null });
+});
+
+const inReview = (number, parent = 'o/r#10') => ticket(number, { status: 'In review', parent });
+const onFirst = (more) => ticket(2, { parent: 'o/r#10', ...after('#1'), ...more });
+
+test('a resumed ticket keeps its base', () => {
+  const tickets = [inReview(1), onFirst({ status: 'In progress' })];
+  assert.deepEqual(next(tickets), { ref: 'o/r#2', resume: true, stackOn: 'o/r#1' });
+});
+
+test('a blocked ticket is not resumed', () => {
+  const tickets = [ticket(1, { status: 'Backlog' }), onFirst({ status: 'In progress' }), ticket(3)];
+  assert.equal(next(tickets).ref, 'o/r#3');
+  assert.deepEqual(skippedRefs(tickets), ['o/r#2']);
+});
+
+test('a ticket stacks on a blocker of the same feature', () => {
+  assert.equal(next([inReview(1), onFirst()]).stackOn, 'o/r#1');
+});
+
+test('no stack across repos', () => {
+  const other = { ...inReview(1), ref: 'o/a#1' };
+  assert.equal(next([other, onFirst(after('o/a#1'))]), null);
+});
+
+test('no stack across features', () => {
+  assert.equal(next([inReview(1, 'o/r#11'), onFirst()]), null);
+});
+
+test('the run stops at the limit of waiting features', () => {
+  const tickets = [1, 2, 3].map((n) => inReview(n, null)).concat(inReview(4), inReview(5), ticket(6));
+  const result = pickNext(tickets, 4);
+  assert.equal(result.next, null);
+  assert.equal(result.waiting, 4);
+});
+
+test('a half finished feature does not wait', () => {
+  assert.equal(pickNext([inReview(1), ticket(2, { parent: 'o/r#10' })], 4).waiting, 0);
+});
+
+test('with equal priority the ticket that unblocks more goes first', () => {
+  const tickets = [ticket(1), ticket(2), ticket(3, after('#2')), ticket(4, after('#2'))];
+  assert.equal(next(tickets).ref, 'o/r#2');
+});
+
+test('start.mjs next prints the result', () => {
+  const file = join(mkdtempSync(join(tmpdir(), 'factory-')), 'tickets.json');
+  writeFileSync(file, JSON.stringify([ticket(1)]));
+  const run = spawnSync(process.execPath, [join(import.meta.dirname, 'start.mjs'), 'next', file, '4'], {
+    encoding: 'utf8',
+  });
+  assert.equal(JSON.parse(run.stdout).next.ref, 'o/r#1');
+});
+
+test('the parent issue itself does not keep its feature open', () => {
+  const parent = ticket(10, { status: 'Backlog', body: 'A feature.' });
+  assert.equal(pickNext([parent, inReview(1)], 4).waiting, 1);
+});
