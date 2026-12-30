@@ -26,7 +26,7 @@ if (command === 'next') {
   // Run from claude-kit: factory.json and the repo paths are relative to it.
   const root = process.cwd();
   print(
-    runTicket({
+    await runTicket({
       root,
       config: JSON.parse(readFileSync(join(root, 'factory.json'), 'utf8')),
       repoName,

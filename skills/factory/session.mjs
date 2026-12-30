@@ -1,8 +1,10 @@
 // Makes the worktree of a ticket and runs its Claude session there, so the
 // session gets the CLAUDE.md, hooks, skills and MCP servers of that repo.
-import { execFileSync, spawnSync } from 'node:child_process';
+import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
+
+import { runProcess } from './process.mjs';
 
 const nullable = { type: ['string', 'null'] };
 const SCHEMA = {
@@ -78,7 +80,7 @@ function mcpServers(dir) {
   return existsSync(file) ? (JSON.parse(readFileSync(file, 'utf8')).mcpServers ?? {}) : {};
 }
 
-export function runTicket({ root, config, repoName, ref, stackOn, resume, answer, run = spawnSync }) {
+export async function runTicket({ root, config, repoName, ref, stackOn, resume, answer, run = runProcess }) {
   const repo = config.repos.find((r) => r.name === repoName);
   if (!repo) throw new Error(`${repoName} is not in factory.json.`);
   const number = Number(ref.split('#')[1]);
@@ -98,14 +100,12 @@ export function runTicket({ root, config, repoName, ref, stackOn, resume, answer
   // github and context7 are defined in claude-kit, the others in the repo.
   // claude-kit wins: a ticket branch must not change where the token goes.
   const servers = { ...mcpServers(dir), ...mcpServers(root) };
-  const session = run('claude', sessionArgs(repo.mcp, servers, resume), {
+  const session = await run('claude', sessionArgs(repo.mcp, servers, resume), {
     cwd: dir,
     env: sessionEnv(process.env, execFileSync('git', ['--exec-path'], { encoding: 'utf8' }).trim()),
     input: prompt,
-    encoding: 'utf8',
     // A hung session would block the queue. It ends as "stopped".
     timeout: config.limits.sessionMinutes * 60_000,
-    maxBuffer: 64 * 1024 * 1024,
   });
   return readResult(session.stdout ?? '', session.error?.message ?? session.stderr);
 }

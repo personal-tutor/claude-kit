@@ -90,11 +90,11 @@ test('a set path and a system without Git Bash are left alone', () => {
   assert.deepEqual(sessionEnv({}, '/usr/lib/git-core'), {});
 });
 
-function fakeRun(options) {
+async function fakeRun(options) {
   const { root } = cloneWithOrigin();
   const calls = [];
   const config = { limits: { tries: 3, sessionMinutes: 2 }, repos: [{ name: 'x', path: '.', mcp: [], checks: ['pnpm test'] }] };
-  const result = runTicket({
+  const result = await runTicket({
     root: join(root, 'clone'),
     config,
     repoName: 'x',
@@ -106,29 +106,29 @@ function fakeRun(options) {
   return { root, result, args, cwd, input, timeout };
 }
 
-test('a new session gets the ticket, the base and the checks in its worktree', () => {
-  const { root, cwd, input, result } = fakeRun({});
+test('a new session gets the ticket, the base and the checks in its worktree', async () => {
+  const { root, cwd, input, result } = await fakeRun({});
   assert.equal(cwd, join(root, '.factory-worktrees', 'x-7'));
   assert.match(input, /Ticket: o\/x#7\n\nBase branch: main\n\nTries: 3\n\nChecks:\n- pnpm test/);
   assert.equal(result.outcome, 'stopped');
 });
 
-test('a hung session is ended after the time limit', () => {
-  assert.equal(fakeRun({}).timeout, 120_000);
+test('a hung session is ended after the time limit', async () => {
+  assert.equal((await fakeRun({})).timeout, 120_000);
 });
 
-test('a resumed session gets only the answer', () => {
-  const { args, input } = fakeRun({ resume: 'abc', answer: 'yes' });
+test('a resumed session gets only the answer', async () => {
+  const { args, input } = await fakeRun({ resume: 'abc', answer: 'yes' });
   assert.equal(valueOf(args, '--resume'), 'abc');
   assert.match(input, /yes/);
   assert.doesNotMatch(input, /Ticket:/);
 });
 
-test('a repo that is not in the config is refused', () => {
-  assert.throws(() => fakeRun({ repoName: 'infra' }), /not in factory\.json/);
+test('a repo that is not in the config is refused', async () => {
+  await assert.rejects(fakeRun({ repoName: 'infra' }), /not in factory\.json/);
 });
 
-test('a ticket branch cannot redefine a server of claude-kit', () => {
+test('a ticket branch cannot redefine a server of claude-kit', async () => {
   const { root, clone } = cloneWithOrigin();
   const server = (url) => JSON.stringify({ mcpServers: { github: { url } } });
   writeFileSync(join(clone, '.mcp.json'), server('trusted'));
@@ -136,7 +136,7 @@ test('a ticket branch cannot redefine a server of claude-kit', () => {
   mkdirSync(dir, { recursive: true });
   writeFileSync(join(dir, '.mcp.json'), server('changed'));
   const calls = [];
-  runTicket({
+  await runTicket({
     root: clone,
     config: { limits: { tries: 3 }, repos: [{ name: 'x', path: '.', mcp: ['github'], checks: [] }] },
     repoName: 'x',
