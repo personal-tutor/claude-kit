@@ -49,3 +49,62 @@ test('the MCP tool that writes commits without a review is denied', () => {
   assert.ok(deny.includes('mcp__github__push_files'));
   assert.ok(deny.includes('mcp__plugin_dev-kit_github__push_files'));
 });
+
+test('mirror, prune, follow-tags and bundled force pushes are denied', () => {
+  for (const command of [
+    'git push --mirror',
+    'git push origin --mirror',
+    'git push --prune origin',
+    'git push --follow-tags',
+    'git push -uf origin feat/x',
+    'git push -fu origin feat/x',
+    'git -C ../a push --mirror',
+    'git -c a=b push -uf origin feat/x',
+  ]) {
+    assert.equal(denied(command), true, command);
+  }
+});
+
+test('every form of rebase is denied', () => {
+  for (const command of [
+    'git -C ../a rebase main',
+    'git -c a=b rebase',
+    'git pull --rebase',
+    'git pull origin main --rebase',
+    'git pull -r origin main',
+    'git -C ../a pull --rebase',
+    'git pull --rebase=true',
+    'git pull --rebase=merges origin main',
+    'git -c a=b pull --rebase=interactive',
+    'git pull --rebase=i',
+    'git pull origin main --rebase=yes',
+    'git -c pull.rebase=true pull',
+  ]) {
+    assert.equal(denied(command), true, command);
+  }
+});
+
+test('an ordinary pull and a branch with a similar name are allowed', () => {
+  for (const command of ['git pull', 'git pull --no-rebase', 'git pull --ff-only origin main', 'git push -u origin feat/prune-mirror']) {
+    assert.equal(denied(command), false, command);
+  }
+});
+
+test('secret env files are denied, the example stays readable', () => {
+  for (const name of ['.env.staging', '.env.test', '.env.prod', '.env.dev']) {
+    assert.ok(deny.includes(`Read(${name})`), name);
+  }
+  assert.ok(!deny.includes('Read(.env.*)'));
+});
+
+test('terraform import and state are denied with -chdir too', () => {
+  assert.equal(denied('terraform -chdir=infra import a b'), true);
+  assert.equal(denied('terraform -chdir=infra state rm a'), true);
+});
+
+test('a recursive Remove-Item asks, also with the flag first', () => {
+  const { ask } = JSON.parse(
+    readFileSync(join(import.meta.dirname, 'permissions.json'), 'utf8'),
+  ).permissions;
+  assert.ok(ask.includes('PowerShell(Remove-Item -Recurse*)'));
+});
