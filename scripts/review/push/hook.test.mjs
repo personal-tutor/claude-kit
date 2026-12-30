@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { homedir, tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
@@ -200,4 +200,14 @@ test('with a list of repos, a push from another repo is blocked before git runs 
   assert.match(result.message, /not a repo of the factory/);
   assert.equal(fake.calls.length, 0);
   assert.equal(check(input(known.root), fake, env).block, false);
+});
+
+test('a broken round counter counts as 0', () => {
+  const { root } = repo();
+  const folder = join(root, '.git', 'claude-review');
+  const counter = join(folder, 'rounds-feat%2Fx');
+  mkdirSync(folder);
+  writeFileSync(counter, 'broken');
+  assert.equal(check(input(root), model([{ ...finding, severity: 'low' }])).block, true);
+  assert.equal(readFileSync(counter, 'utf8'), '1');
 });
