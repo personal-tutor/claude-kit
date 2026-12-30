@@ -29,11 +29,12 @@ test('the Edit tool cannot change anything in the home folder', () => {
 
 test('neither a command nor the Edit tool can change what runs outside the sandbox', () => {
   const folders = ['skills', 'scripts', 'hooks', 'settings', '.claude'].map((name) => `${kit}/${name}`);
-  folders.push(`${base}/.factory-mirrors`);
+  // No ticket is done in claude-kit, so nothing there writes its git folder.
+  folders.push(`${base}/.factory-mirrors`, `${kit}/.git`);
   const files = ['factory.json', '.mcp.json', 'CLAUDE.md', 'CLAUDE.local.md', 'docs/review-rules.md'].map(
     (name) => `${kit}/${name}`,
   );
-  for (const repo of [kit, ...repos]) {
+  for (const repo of repos) {
     folders.push(`${repo}/.git/hooks`, `${repo}/.git/claude-review`);
     files.push(`${repo}/.git/config`, `${repo}/.git/commondir`);
   }

@@ -81,7 +81,7 @@ Code that tests run can read this token. That is why it has few rights.
     git clone https://github.com/personal-tutor/claude-kit
     git clone https://github.com/personal-tutor/personal-ai-tutor-backend
     git clone https://github.com/personal-tutor/personal-ai-tutor-frontend
-    for repo in claude-kit personal-ai-tutor-backend personal-ai-tutor-frontend; do mkdir -p $repo/.git/claude-review; done
+    for repo in personal-ai-tutor-backend personal-ai-tutor-frontend; do mkdir -p $repo/.git/claude-review; done
     sudo mkdir -p /etc/claude-code
     sudo cp claude-kit/settings/wsl/managed-settings.json /etc/claude-code/
 
