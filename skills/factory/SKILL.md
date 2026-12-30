@@ -44,6 +44,7 @@ Take, in this order: a ticket with an answer from the user, a stacked pull reque
 2. Run in the background and wait. Keep a sent `answer` until the result is not `stopped`, then remove it and its `question`, so it is sent once and never lost:
    - `node <this folder>/start.mjs ticket <repo name> <ref> [branch of stackOn]`
    - with a saved session and answer: `node <this folder>/start.mjs ticket <repo name> <ref> --resume <sessionId>`, the answer on stdin.
+   - in WSL2 the sandbox lets only one form run outside it: `node /home/<user>/projects/claude-kit/skills/factory/start.mjs ticket ...`, with that absolute path. Give the answer from a file (`< file`), not from a pipe.
 3. Save `sessionId` in the state file. When it is `null`, keep the old one.
 
 `stackOn` from `next` is a ref: pass `factory/<its number>`, or, for a ticket that the factory did not do, the branch of its pull request in the same repo.
@@ -67,7 +68,7 @@ When the user answers a question: save the answer, remove `stuck`, and run that 
 
 ## Drafts
 
-When fewer than 3 tickets with `Owner: Claude` are `Ready`, draft up to `limits.drafts` with the `writing-tickets` skill. They move to `Ready` only after the user approves them.
+When fewer than 3 tickets with `Owner: Claude` are `Ready`, draft up to `limits.drafts` with the `writing-tickets` skill, only for repos in `factory.json`. They move to `Ready` only after the user approves them.
 
 ## Loop and end
 

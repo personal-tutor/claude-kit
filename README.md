@@ -64,6 +64,8 @@ Link the skills first (see above). Then, in the root of `claude-kit`:
 
 (if the session says that Git Bash was not found, start it from PowerShell), and type `/factory dry-run` to see the next ticket, or `/factory` to run. The backend and frontend repos must be next to this folder, with the `dev-kit` plugin installed and `lefthook install` run.
 
+To run without you nearby, with the sandbox and Remote Control, see [factory in WSL2](docs/factory-wsl.md). The factory does not take tickets of `claude-kit`.
+
 ## Connect a repo
 
 The commands below need the Claude Code CLI. If `claude` is not found (the VS Code extension does not add it to PATH), type `/plugins` in the extension instead: add `personal-tutor/claude-kit` on the Marketplaces tab, then install `dev-kit` with "Install for this project".

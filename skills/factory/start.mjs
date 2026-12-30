@@ -3,7 +3,7 @@
 //   node start.mjs ticket <repoName> <ref> [stackOnBranch]
 //   node start.mjs ticket <repoName> <ref> --resume <sessionId>   (answer on stdin)
 import { readFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { join, resolve } from 'node:path';
 
 import { pickNext } from './queue.mjs';
 import { runTicket } from './session.mjs';
@@ -23,8 +23,9 @@ if (command === 'next') {
 } else if (command === 'ticket') {
   const [repoName, ref, third, sessionId] = args;
   const resume = third === '--resume' ? sessionId : undefined;
-  // Run from claude-kit: factory.json and the repo paths are relative to it.
-  const root = process.cwd();
+  // This command runs outside the sandbox, so it loads factory.json and
+  // .mcp.json only from its own clone, never from the current folder.
+  const root = resolve(import.meta.dirname, '..', '..');
   print(
     await runTicket({
       root,
