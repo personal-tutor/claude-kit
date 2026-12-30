@@ -115,7 +115,7 @@ export function check({ cwd, tool_input }, model = claude) {
     }
     for (const source of push.sources) {
       // "git push origin v1" looks like a branch: ask git what the name is.
-      if (git('tag', '--list', source)) {
+      if (git('rev-parse', '--symbolic-full-name', source).startsWith('refs/tags/')) {
         return { block: true, message: 'Tags are releases: the user pushes a tag.' };
       }
       const result = checkCommit(dir, git, source, model);

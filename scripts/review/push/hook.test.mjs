@@ -173,6 +173,9 @@ test('a push without a branch name has no round limit', () => {
 test('a push of a tag by its name is blocked', () => {
   const { root, git } = repo();
   git('tag', 'v1');
+  for (const name of ['v1', 'tags/v1']) {
+    assert.match(check(input(root, `git push origin ${name}`), model([])).message ?? '', /tag/i, name);
+  }
   const result = check(input(root, 'git push origin v1'), model([]));
   assert.equal(result.block, true);
   assert.match(result.message, /tag/i);
