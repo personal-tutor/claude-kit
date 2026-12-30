@@ -59,3 +59,20 @@ test('readPush sees a push after other git options', () => {
   assert.match(readPush('git --no-pager push origin main').refuse, /main/);
   assert.match(readPush('git --git-dir x/.git push origin main').refuse, /main/);
 });
+
+test('readPush joins continued lines', () => {
+  assert.match(readPush('git push \\\n  origin main').refuse, /main/);
+  assert.match(readPush('git push `\n  origin main').refuse, /main/);
+});
+
+test('readPush skips the options of cd and follows pushd', () => {
+  assert.equal(readPush('Set-Location -Path ../repo; git push').dir, '../repo');
+  assert.equal(readPush('cd -- repo && git push').dir, 'repo');
+  assert.equal(readPush('pushd repo && git push').dir, 'repo');
+  assert.equal(readPush('Push-Location repo; git push').dir, 'repo');
+});
+
+test('readPush skips the value of a push option', () => {
+  assert.deepEqual(readPush('git push -o ci.skip origin').sources, ['HEAD']);
+  assert.deepEqual(readPush('git push --push-option ci.skip origin feat/x').sources, ['feat/x']);
+});

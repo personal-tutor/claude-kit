@@ -1,8 +1,8 @@
 // PreToolUse hook: reviews what Claude is about to push.
 // Exit code 2 blocks the command, and Claude reads the text on stderr.
 import { execFileSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { homedir, tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -16,29 +16,42 @@ const PASS = { block: false };
 const fromShell = (dir) =>
   process.platform === 'win32' ? dir.replace(/^\/([a-z])(\/|$)/i, '$1:/') : dir;
 
+export const expandHome = (dir) => dir.replace(/^~(?=\/|$)/, homedir());
+
 // The reviewer gets its own checkout of the commit: the working tree of the
 // session can be on another branch or have changes that are not pushed.
 function withCheckout(git, sha, run) {
-  const dir = join(mkdtempSync(join(tmpdir(), 'review-')), 'repo');
+  const parent = mkdtempSync(join(tmpdir(), 'review-'));
+  const dir = join(parent, 'repo');
   git('worktree', 'add', '-q', '--detach', dir, sha);
   try {
     return run(dir);
   } finally {
-    git('worktree', 'remove', '--force', dir);
+    try {
+      git('worktree', 'remove', '--force', dir);
+      rmSync(parent, { recursive: true, force: true });
+    } catch {
+      // A locked file must not replace the result of the review.
+    }
   }
 }
 
 function review(dir, diff, model) {
   const findings = model.review(dir, diff);
   const high = findings.filter((f) => f.severity === 'high');
-  if (high.length === 0) return findings;
+  if (high.length === 0) return { findings, checked: true };
   let standing = high.map((_, i) => i);
+  let checked = true;
   try {
     standing = model.verify(dir, diff, high);
   } catch {
-    // Not checked, so all of them stay.
+    // Not checked, so all of them stay, and the result is not saved.
+    checked = false;
   }
-  return findings.filter((f) => f.severity !== 'high' || standing.includes(high.indexOf(f)));
+  return {
+    findings: findings.filter((f) => f.severity !== 'high' || standing.includes(high.indexOf(f))),
+    checked,
+  };
 }
 
 function checkCommit(dir, git, source, model) {
@@ -57,16 +70,19 @@ function checkCommit(dir, git, source, model) {
   }
 
   let findings = saved?.findings;
+  let checked = true;
   if (!findings) {
     // The patch of each new commit. A merge shows only what was resolved by
     // hand, so changes that came from main are not reviewed again.
     const diff = git('log', '--reverse', '-p', '--cc', '--format=commit %h %s', ...unpushed);
-    findings = withCheckout(git, sha, (checkout) => review(checkout, diff, model));
+    ({ findings, checked } = withCheckout(git, sha, (checkout) => review(checkout, diff, model)));
   }
 
   const result = decide(findings, saved?.state ?? null);
-  mkdirSync(folder, { recursive: true });
-  writeFileSync(cache, JSON.stringify({ state: result.state, findings }));
+  if (checked) {
+    mkdirSync(folder, { recursive: true });
+    writeFileSync(cache, JSON.stringify({ state: result.state, findings }));
+  }
   return result;
 }
 
@@ -76,7 +92,7 @@ export function check({ cwd, tool_input }, model = claude) {
   if (push.refuse) return { block: true, message: push.refuse };
 
   try {
-    const dir = resolve(cwd, fromShell(push.dir ?? '.'));
+    const dir = resolve(cwd, expandHome(fromShell(push.dir ?? '.')));
     const git = (...args) =>
       execFileSync('git', ['-C', dir, ...args], { encoding: 'utf8', maxBuffer: 32 * 1024 * 1024 }).trim();
     if (push.implicit && /^(main|master)$/.test(git('branch', '--show-current'))) {

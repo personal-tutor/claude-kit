@@ -1,11 +1,11 @@
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { homedir, tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
 
-import { check } from './hook.mjs';
+import { check, expandHome } from './hook.mjs';
 
 // A repo with one commit on "GitHub" and one that is not pushed.
 function repo() {
@@ -125,4 +125,28 @@ test('the reviewer reads the pushed commit, not the working tree', () => {
     review: (dir) => ((seen = readFileSync(join(dir, 'a.txt'), 'utf8')), []),
   });
   assert.equal(seen, 'two');
+});
+
+test('a high finding is checked again when the check could not run', () => {
+  const { root } = repo();
+  const fake = model([finding]);
+  fake.verify = () => {
+    throw new Error('timeout');
+  };
+  assert.equal(check(input(root), fake).block, true);
+  fake.verify = () => [];
+  assert.equal(check(input(root), fake).block, false);
+});
+
+test('a checkout that cannot be removed does not lose the findings', () => {
+  const { root, git } = repo();
+  const fake = model([finding]);
+  // A locked worktree refuses "remove --force".
+  fake.review = (dir) => (git('worktree', 'lock', dir), [finding]);
+  assert.equal(check(input(root), fake).block, true);
+});
+
+test('expandHome replaces the tilde', () => {
+  assert.equal(expandHome('~/repo'), `${homedir()}/repo`);
+  assert.equal(expandHome('a~b'), 'a~b');
 });

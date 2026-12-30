@@ -6,13 +6,16 @@ const CHANGES_HEAD = /^(commit|merge|rebase|cherry-pick|switch|checkout|reset|pu
 const PROTECTED = /^(refs\/heads\/)?(main|master)$/;
 // Options of git itself whose value is the next word.
 const TAKES_VALUE = /^(-C|-c|--git-dir|--work-tree|--namespace)$/;
+const PUSH_TAKES_VALUE = /^(-o|--push-option|--repo|--receive-pack|--exec)$/;
+const CHANGES_FOLDER = /^(cd|pushd|Set-Location|Push-Location)$/;
 
 // Splits into commands and words. A quoted text stays one word.
 function split(command) {
   const commands = [[]];
   const pattern = /"((?:\\.|[^"\\])*)"|'([^']*)'|(\d*>>?&?\d*|<)|(&&|\|\||[;|&\n(){}])|([^\s"';|&(){}<>]+)/g;
-  // The text of a here-document is data, not commands.
-  const code = command.replace(/<<-?\s*['"]?(\w+)['"]?[\s\S]*?\n\1\b/g, '');
+  // Continued lines are one command. The text of a here-document is data.
+  const lines = command.replace(/[\\`]\r?\n/g, ' ');
+  const code = lines.replace(/<<-?\s*['"]?(\w+)['"]?[\s\S]*?\n\1\b/g, '');
   let target = false;
   for (const [, double, single, redirect, separator, word] of code.matchAll(pattern)) {
     if (redirect) {
@@ -47,7 +50,9 @@ function readArgs(args, dir) {
   if (args.some((a) => a === '--all' || a === '--mirror')) {
     return { refuse: 'Push one branch at a time.' };
   }
-  const positional = args.filter((a) => !a.startsWith('-'));
+  const positional = args.filter(
+    (a, i) => !a.startsWith('-') && !PUSH_TAKES_VALUE.test(args[i - 1] ?? ''),
+  );
   const refspecs = positional.slice(1).map((r) => r.replace(/^\+/, ''));
   if ([dir ?? '', ...positional].some((word) => word.includes('$'))) {
     return { refuse: 'Push one repo with a literal path and branch name.' };
@@ -74,7 +79,10 @@ export function readPush(command) {
   let push = null;
   for (const words of split(command)) {
     const [name, ...rest] = program(words);
-    if ((name === 'cd' || name === 'Set-Location') && rest[0]) dir = join(dir, rest[0]);
+    if (CHANGES_FOLDER.test(name)) {
+      const target = rest.find((word) => !word.startsWith('-'));
+      if (target) dir = join(dir, target);
+    }
     if (name !== 'git') continue;
     let at = 0;
     let folder = dir;
