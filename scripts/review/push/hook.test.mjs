@@ -150,3 +150,14 @@ test('expandHome replaces the tilde', () => {
   assert.equal(expandHome('~/repo'), `${homedir()}/repo`);
   assert.equal(expandHome('a~b'), 'a~b');
 });
+
+test('the fourth round in a row passes, and the count starts again', () => {
+  const { root, commit } = repo();
+  const fake = model([{ ...finding, severity: 'low' }]);
+  const push = (text) => (commit(text), check(input(root), fake));
+  assert.deepEqual(['a', 'b', 'c'].map((t) => push(t).block), [true, true, true]);
+  const fourth = push('d');
+  assert.equal(fourth.block, false);
+  assert.match(fourth.warning, /a\.txt/);
+  assert.equal(push('e').block, true);
+});

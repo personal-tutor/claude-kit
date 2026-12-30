@@ -29,6 +29,7 @@ const MODEL = 'sonnet';
 export const cliArgs = (schema) => [
   '-p',
   '--model', MODEL,
+  '--effort', 'medium',
   '--output-format', 'json',
   '--json-schema', JSON.stringify(schema),
   '--tools', 'Read,Grep,Glob',

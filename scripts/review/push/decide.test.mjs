@@ -27,3 +27,14 @@ test('high stays blocked', () => {
 test('the message has no tokens', () => {
   assert.doesNotMatch(decide([finding('high')], null).message, /sk-ant/);
 });
+
+test('after three blocked rounds, medium and low pass with the list', () => {
+  const result = decide([finding('medium')], null, 3);
+  assert.equal(result.block, false);
+  assert.match(result.warning, /a\.js:1/);
+  assert.equal(decide([finding('medium')], null, 2).block, true);
+});
+
+test('the round limit never lets a high finding pass', () => {
+  assert.equal(decide([finding('high')], null, 9).block, true);
+});

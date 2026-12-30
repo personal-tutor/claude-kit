@@ -27,6 +27,7 @@ Claude gets a review from a clean session before it pushes, fixes what is real, 
 - A `high` finding is checked by a second run that tries to disprove it. If it stands, the hook exits with code 2 and Claude gets the list.
 - `medium` and `low`: the first push of a commit is stopped with the list. A repeat of the push for the same commit passes, so Claude decides. What Claude does not fix goes into the pull request description.
 - The result is cached by commit, so one commit is not reviewed twice.
+- After three blocked rounds in a row on a branch, `medium` and `low` pass with the list, so the work does not loop.
 - Claude never goes around a `high` block. If it thinks the finding is wrong, it asks the user, who can push.
 - If the review cannot run (usage limit, error), the push passes with a warning.
 - `CLAUDE.md` of each repo says that Claude pushes branches. `main` and merge stay with the user.

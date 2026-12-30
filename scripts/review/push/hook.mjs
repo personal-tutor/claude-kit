@@ -69,6 +69,16 @@ function checkCommit(dir, git, source, model) {
     // Not reviewed yet.
   }
 
+  // Blocked rounds in a row on this branch. "high" does not count: it never passes.
+  const branch = git('rev-parse', '--abbrev-ref', source);
+  const counter = join(folder, `rounds-${encodeURIComponent(branch)}`);
+  let rounds = 0;
+  try {
+    rounds = Number(readFileSync(counter, 'utf8'));
+  } catch {
+    // No blocked round yet.
+  }
+
   let findings = saved?.findings;
   let checked = true;
   if (!findings) {
@@ -78,9 +88,12 @@ function checkCommit(dir, git, source, model) {
     ({ findings, checked } = withCheckout(git, sha, (checkout) => review(checkout, diff, model)));
   }
 
-  const result = decide(findings, saved?.state ?? null);
+  const result = decide(findings, saved?.state ?? null, rounds);
+  mkdirSync(folder, { recursive: true });
+  // A push that passes starts the count again.
+  if (!result.block) rmSync(counter, { force: true });
+  else if (!saved && result.state === 'shown') writeFileSync(counter, String(rounds + 1));
   if (checked) {
-    mkdirSync(folder, { recursive: true });
     writeFileSync(cache, JSON.stringify({ state: result.state, findings }));
   }
   return result;
@@ -100,7 +113,7 @@ export function check({ cwd, tool_input }, model = claude) {
     }
     for (const source of push.sources) {
       const result = checkCommit(dir, git, source, model);
-      if (result.block) return result;
+      if (result.block || result.warning) return result;
     }
     return PASS;
   } catch (error) {
