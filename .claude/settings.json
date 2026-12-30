@@ -135,5 +135,19 @@
     "hookify@claude-plugins-official": true,
     "skill-creator@claude-plugins-official": true,
     "claude-md-management@claude-plugins-official": true
+  },
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash|PowerShell",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR/scripts/review/push/hook.mjs\"",
+            "timeout": 1200
+          }
+        ]
+      }
+    ]
   }
 }
