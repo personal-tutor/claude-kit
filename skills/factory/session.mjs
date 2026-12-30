@@ -23,12 +23,19 @@ const SCHEMA = {
 
 // "servers" come from .mcp.json files. Nothing else is loaded: no server of a
 // plugin, of the user settings or of claude.ai.
-export function sessionArgs(allowedMcp, servers, resume) {
-  const mcpServers = Object.fromEntries(Object.entries(servers).filter(([name]) => allowedMcp.includes(name)));
+export function sessionArgs(allowedMcp, servers, resume, platform = process.platform) {
+  // A server with a command and a language server run outside the sandbox and can
+  // load code from the node_modules of the worktree. Linux is the sandbox setup.
+  const allowed = ([name, server]) => allowedMcp.includes(name) && !(platform === 'linux' && server.command);
+  const mcpServers = Object.fromEntries(Object.entries(servers).filter(allowed));
   const settings = {
     disableClaudeAiConnectors: true,
     // It would stop and ask the user to write a part of the code.
-    enabledPlugins: { 'learning-output-style@claude-plugins-official': false },
+    enabledPlugins: {
+      'learning-output-style@claude-plugins-official': false,
+      'typescript-lsp@claude-plugins-official': false,
+      'pyright-lsp@claude-plugins-official': false,
+    },
   };
   return [
     '-p',

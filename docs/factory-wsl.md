@@ -51,7 +51,6 @@ Then, without `sudo`:
 
 - Install [nvm](https://github.com/nvm-sh/nvm) as its README says, then `nvm install 24` and `corepack enable`.
 - Claude Code: `curl -fsSL https://claude.ai/install.sh | bash`
-- Language servers: `npm install -g typescript-language-server typescript pyright`
 - Lefthook: `npm install -g lefthook@2.3.3`
 - Gitleaks 8.30.1: the `linux_x64` file of the [release](https://github.com/gitleaks/gitleaks/releases/tag/v8.30.1). Check it with the checksums file there and put `gitleaks` in a folder on `PATH`.
 
@@ -104,7 +103,8 @@ Then in the backend and in the frontend folder, in this order:
        node -e "for (const p in require('./.claude/settings.json').enabledPlugins) require('child_process').execSync('claude plugin install ' + p + ' --scope project', { stdio: 'inherit' })"
 
 3. `lefthook install`, then `lefthook dump`: it lists the jobs of the shared files.
-4. `git status` shows no change. `.claude/` and `.mcp.json` must be as on `main`.
+4. `corepack install`: downloads the pinned pnpm. A sandboxed command cannot do it. Run it again when a repo changes its pnpm version.
+5. `git status` shows no change. `.claude/` and `.mcp.json` must be as on `main`.
 
 `dev-kit` brings the push hook: check in `/hooks` that it is there.
 
@@ -131,7 +131,7 @@ In a session, `/sandbox` shows no missing dependency. Then ask Claude to check, 
 
 A missing domain or write path is added to `settings/wsl/managed-settings.json`, one at a time.
 
-**UI checks do not work here yet.** A server that a sandboxed command starts has its own localhost, and the Playwright browser runs outside the sandbox. Check the screens yourself before you merge a frontend pull request.
+**UI checks do not work here yet.** A ticket session gets no Playwright and no language server: they run outside the sandbox and could load code from `node_modules`. Check the screens yourself before you merge a frontend pull request.
 
 ## 6. Remote Control
 

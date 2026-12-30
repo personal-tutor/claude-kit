@@ -24,7 +24,7 @@ const repos = ['~/projects/personal-ai-tutor-backend', '~/projects/personal-ai-t
 
 test('neither a command nor the Edit tool can change what runs outside the sandbox', () => {
   const folders = ['skills', 'scripts', 'hooks', 'settings', '.claude'].map((name) => `${clone}/${name}`);
-  const files = ['factory.json', '.mcp.json', 'CLAUDE.md', 'docs/review-rules.md'].map((name) => `${clone}/${name}`);
+  const files = ['factory.json', '.mcp.json', 'CLAUDE.md', 'CLAUDE.local.md', 'docs/review-rules.md'].map((name) => `${clone}/${name}`);
   const gitFolders = [clone, ...repos].flatMap((repo) => [`${repo}/.git/config`, `${repo}/.git/hooks`]);
   for (const path of [...folders, ...files, ...gitFolders]) {
     assert.ok(sandbox.filesystem.denyWrite.includes(path), path);

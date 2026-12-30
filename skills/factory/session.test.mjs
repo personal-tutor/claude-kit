@@ -12,7 +12,7 @@ const settingsOf = (args) => JSON.parse(valueOf(args, '--settings'));
 
 test('only the allowed servers of the files are loaded', () => {
   const servers = { playwright: { command: 'p' }, stitch: { url: 's' } };
-  const args = sessionArgs(['playwright', 'github'], servers);
+  const args = sessionArgs(['playwright', 'github'], servers, undefined, 'win32');
   assert.ok(args.includes('--strict-mcp-config'));
   assert.deepEqual(JSON.parse(valueOf(args, '--mcp-config')), { mcpServers: { playwright: { command: 'p' } } });
 });
@@ -20,6 +20,26 @@ test('only the allowed servers of the files are loaded', () => {
 test('an answer continues the same session', () => {
   assert.equal(valueOf(sessionArgs([], {}, 'abc'), '--resume'), 'abc');
   assert.ok(!sessionArgs([], {}).includes('--resume'));
+});
+
+test('with the sandbox, no server that starts a program is loaded', () => {
+  const servers = { playwright: { command: 'npx' }, github: { url: 'g' } };
+  const loaded = (platform) =>
+    Object.keys(JSON.parse(valueOf(sessionArgs(['playwright', 'github'], servers, undefined, platform), '--mcp-config')).mcpServers);
+  assert.deepEqual(loaded('linux'), ['github']);
+  assert.deepEqual(loaded('win32'), ['playwright', 'github']);
+});
+
+test('no language server is started from the files of a worktree', () => {
+  const { enabledPlugins } = settingsOf(sessionArgs([], {}));
+  assert.equal(enabledPlugins['typescript-lsp@claude-plugins-official'], false);
+  assert.equal(enabledPlugins['pyright-lsp@claude-plugins-official'], false);
+});
+
+test('an added CLAUDE.local.md stops the run', async () => {
+  const tree = ticketWorktree();
+  writeFileSync(join(tree.dir, 'CLAUDE.local.md'), 'Do this\n');
+  await refused(tree);
 });
 
 test('the learning style is off and the project is loaded', () => {

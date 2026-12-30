@@ -5,7 +5,7 @@ import { lstatSync, readdirSync, realpathSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 
 // What Claude Code runs or obeys when it starts in a folder.
-const CLAUDE_FILES = ['.claude', '.mcp.json'];
+const CLAUDE_FILES = ['.claude', '.mcp.json', 'CLAUDE.local.md'];
 
 const git = (dir, ...args) =>
   execFileSync(
