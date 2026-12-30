@@ -93,7 +93,7 @@ test('a set path and a system without Git Bash are left alone', () => {
 function fakeRun(options) {
   const { root } = cloneWithOrigin();
   const calls = [];
-  const config = { limits: { tries: 3 }, repos: [{ name: 'x', path: '.', mcp: [], checks: ['pnpm test'] }] };
+  const config = { limits: { tries: 3, sessionMinutes: 2 }, repos: [{ name: 'x', path: '.', mcp: [], checks: ['pnpm test'] }] };
   const result = runTicket({
     root: join(root, 'clone'),
     config,
@@ -102,8 +102,8 @@ function fakeRun(options) {
     run: (...call) => (calls.push(call), { stdout: '' }),
     ...options,
   });
-  const [, args, { cwd, input }] = calls[0];
-  return { root, result, args, cwd, input };
+  const [, args, { cwd, input, timeout }] = calls[0];
+  return { root, result, args, cwd, input, timeout };
 }
 
 test('a new session gets the ticket, the base and the checks in its worktree', () => {
@@ -111,6 +111,10 @@ test('a new session gets the ticket, the base and the checks in its worktree', (
   assert.equal(cwd, join(root, '.factory-worktrees', 'x-7'));
   assert.match(input, /Ticket: o\/x#7\n\nBase branch: main\n\nTries: 3\n\nChecks:\n- pnpm test/);
   assert.equal(result.outcome, 'stopped');
+});
+
+test('a hung session is ended after the time limit', () => {
+  assert.equal(fakeRun({}).timeout, 120_000);
 });
 
 test('a resumed session gets only the answer', () => {

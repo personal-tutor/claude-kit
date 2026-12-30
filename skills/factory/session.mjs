@@ -103,6 +103,8 @@ export function runTicket({ root, config, repoName, ref, stackOn, resume, answer
     env: sessionEnv(process.env, execFileSync('git', ['--exec-path'], { encoding: 'utf8' }).trim()),
     input: prompt,
     encoding: 'utf8',
+    // A hung session would block the queue. It ends as "stopped".
+    timeout: config.limits.sessionMinutes * 60_000,
     maxBuffer: 64 * 1024 * 1024,
   });
   return readResult(session.stdout ?? '', session.error?.message ?? session.stderr);

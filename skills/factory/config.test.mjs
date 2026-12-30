@@ -16,7 +16,7 @@ test('infrastructure is not part of the factory', () => {
 });
 
 test('the limits are the agreed ones', () => {
-  assert.deepEqual(config().limits, { waitingFeatures: 4, tries: 3, drafts: 5 });
+  assert.deepEqual(config().limits, { waitingFeatures: 4, tries: 3, drafts: 5, sessionMinutes: 120 });
 });
 
 test('the ticket examples can be read by the queue', () => {

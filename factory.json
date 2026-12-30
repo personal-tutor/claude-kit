@@ -10,7 +10,7 @@
     "In review": "df73e18b",
     "Done": "98236657"
   },
-  "limits": { "waitingFeatures": 4, "tries": 3, "drafts": 5 },
+  "limits": { "waitingFeatures": 4, "tries": 3, "drafts": 5, "sessionMinutes": 120 },
   "repos": [
     {
       "name": "claude-kit",
