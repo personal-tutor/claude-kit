@@ -20,6 +20,8 @@ const SCHEMA = {
 
 export function sessionArgs(allowedMcp, repoMcp, resume) {
   const settings = {
+    // Only the MCP servers of the config and of the plugin.
+    disableClaudeAiConnectors: true,
     disabledMcpjsonServers: repoMcp.filter((name) => !allowedMcp.includes(name)),
     // It would stop and ask the user to write a part of the code.
     enabledPlugins: { 'learning-output-style@claude-plugins-official': false },

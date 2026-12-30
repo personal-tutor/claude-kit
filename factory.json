@@ -1,6 +1,7 @@
 {
   "owner": "personal-tutor",
   "project": 2,
+  "authors": ["bohdan-miskov"],
   "statusField": 465923669,
   "statuses": {
     "Backlog": "f75ad846",

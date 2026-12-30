@@ -18,6 +18,8 @@ const ticket = (number, more = {}) => ({
   priority: null,
   parent: null,
   labels: [],
+  author: 'owner',
+  started: true,
   ...more,
 });
 const after = (refs) => ({ body: body('Claude', refs) });
@@ -122,7 +124,7 @@ test('with equal priority the ticket that unblocks more goes first', () => {
 test('start.mjs next prints the result', () => {
   const dir = mkdtempSync(join(tmpdir(), 'factory-'));
   const file = join(dir, 'tickets.json');
-  writeFileSync(join(dir, 'factory.json'), JSON.stringify({ limits: { waitingFeatures: 4 }, repos: [{ name: 'r' }] }));
+  writeFileSync(join(dir, 'factory.json'), JSON.stringify({ limits: { waitingFeatures: 4 }, authors: ['owner'], repos: [{ name: 'r' }] }));
   writeFileSync(file, JSON.stringify([ticket(1, { ref: 'o/infra#1' }), ticket(2)]));
   const run = spawnSync(process.execPath, [join(import.meta.dirname, 'start.mjs'), 'next', file], {
     cwd: dir,
@@ -149,4 +151,17 @@ test('a ticket of a repo outside the factory is not taken and not counted', () =
   const tickets = [ticket(1, { ref: 'o/infra#1' }), ticket(2, { ref: 'o/infra#2', status: 'In review' })];
   const result = pickNext(tickets, 4, ['r']);
   assert.deepEqual([result.next, result.waiting], [null, 0]);
+});
+
+test('a ticket written by an outsider is never taken', () => {
+  const tickets = [ticket(1, { author: 'stranger' })];
+  const result = pickNext(tickets, 4, ['r'], ['owner']);
+  assert.equal(result.next, null);
+  assert.deepEqual(result.skipped, [{ ref: 'o/r#1', why: 'author is not allowed' }]);
+});
+
+test('a ticket in progress that the factory did not start is left alone', () => {
+  const tickets = [ticket(1, { status: 'In progress', started: false }), ticket(2)];
+  assert.equal(next(tickets).ref, 'o/r#2');
+  assert.deepEqual(skippedRefs(tickets), ['o/r#1']);
 });

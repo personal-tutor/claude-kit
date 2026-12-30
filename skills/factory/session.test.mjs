@@ -24,6 +24,7 @@ test('the learning style is off and the project is loaded', () => {
   const args = sessionArgs([], ['neon']);
   assert.equal(settingsOf(args).enabledPlugins['learning-output-style@claude-plugins-official'], false);
   assert.ok(!args.includes('--bare') && !args.includes('--setting-sources'));
+  assert.equal(settingsOf(args).disableClaudeAiConnectors, true);
   assert.ok(!args.includes('--no-session-persistence'));
   assert.equal(valueOf(args, '--permission-mode'), 'auto');
   assert.equal(valueOf(args, '--permission-prompts'), 'none');

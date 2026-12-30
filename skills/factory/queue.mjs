@@ -53,7 +53,8 @@ function check(ticket, blockers, byRef) {
 }
 
 // "repos" are the names the factory works in. Tickets of other repos only block.
-export function pickNext(tickets, limit, repos) {
+// "authors" are the logins whose ticket text the factory follows.
+export function pickNext(tickets, limit, repos, authors) {
   const ours = (t) => !repos || repos.includes(repoOf(t.ref).split('/')[1]);
   const byRef = new Map(tickets.map((t) => [t.ref, t]));
   const parsed = new Map(tickets.map((t) => [t.ref, parseTicket(t.body, repoOf(t.ref))]));
@@ -70,7 +71,10 @@ export function pickNext(tickets, limit, repos) {
       .filter((t) => ours(t) && t.state === 'open' && t.status === status && parsed.get(t.ref).owner === 'Claude')
       .sort(order)
       .flatMap((t) => {
-        const { why, stackOn } = check(t, parsed.get(t.ref).blockers, byRef);
+        let outside;
+        if (authors && !authors.includes(t.author)) outside = 'author is not allowed';
+        else if (status === 'In progress' && !t.started) outside = 'not started by the factory';
+        const { why, stackOn } = outside ? { why: outside } : check(t, parsed.get(t.ref).blockers, byRef);
         if (why) skipped.push({ ref: t.ref, why });
         return why ? [] : [{ ref: t.ref, resume: status === 'In progress', stackOn }];
       });
