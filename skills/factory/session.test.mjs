@@ -123,3 +123,21 @@ test('a resumed session gets only the answer', () => {
 test('a repo that is not in the config is refused', () => {
   assert.throws(() => fakeRun({ repoName: 'infra' }), /not in factory\.json/);
 });
+
+test('a ticket branch cannot redefine a server of claude-kit', () => {
+  const { root, clone } = cloneWithOrigin();
+  const server = (url) => JSON.stringify({ mcpServers: { github: { url } } });
+  writeFileSync(join(clone, '.mcp.json'), server('trusted'));
+  const dir = join(root, '.factory-worktrees', 'x-7');
+  mkdirSync(dir, { recursive: true });
+  writeFileSync(join(dir, '.mcp.json'), server('changed'));
+  const calls = [];
+  runTicket({
+    root: clone,
+    config: { limits: { tries: 3 }, repos: [{ name: 'x', path: '.', mcp: ['github'], checks: [] }] },
+    repoName: 'x',
+    ref: 'o/x#7',
+    run: (...call) => (calls.push(call), { stdout: '' }),
+  });
+  assert.match(valueOf(calls[0][1], '--mcp-config'), /trusted/);
+});

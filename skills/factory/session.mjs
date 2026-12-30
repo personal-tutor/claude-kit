@@ -96,7 +96,8 @@ export function runTicket({ root, config, repoName, ref, stackOn, resume, answer
       ].join('\n\n');
 
   // github and context7 are defined in claude-kit, the others in the repo.
-  const servers = { ...mcpServers(root), ...mcpServers(dir) };
+  // claude-kit wins: a ticket branch must not change where the token goes.
+  const servers = { ...mcpServers(dir), ...mcpServers(root) };
   const session = run('claude', sessionArgs(repo.mcp, servers, resume), {
     cwd: dir,
     env: sessionEnv(process.env, execFileSync('git', ['--exec-path'], { encoding: 'utf8' }).trim()),

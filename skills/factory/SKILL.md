@@ -44,7 +44,7 @@ Take, in this order: a ticket with an answer from the user, a stacked pull reque
 2. Run in the background and wait. Keep a sent `answer` until the result is not `stopped`, then remove it and its `question`, so it is sent once and never lost:
    - `node <this folder>/start.mjs ticket <repo name> <ref> [branch of stackOn]`
    - with a saved session and answer: `node <this folder>/start.mjs ticket <repo name> <ref> --resume <sessionId>`, the answer on stdin.
-3. Save `sessionId` in the state file.
+3. Save `sessionId` in the state file. When it is `null`, keep the old one.
 
 `stackOn` from `next` is a ref: pass `factory/<its number>`, or, for a ticket that the factory did not do, the branch of its pull request in the same repo.
 
