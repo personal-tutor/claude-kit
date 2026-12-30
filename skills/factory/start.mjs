@@ -1,15 +1,36 @@
 // Start here: the only script of the factory that is run. SKILL.md says when.
 //   node start.mjs next <tickets.json> <limit>
+//   node start.mjs ticket <repoName> <ref> [stackOnBranch]
+//   node start.mjs ticket <repoName> <ref> --resume <sessionId>   (answer on stdin)
 import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 
 import { pickNext } from './queue.mjs';
+import { runTicket } from './session.mjs';
 
+const print = (value) => console.log(JSON.stringify(value, null, 2));
 const [command, ...args] = process.argv.slice(2);
 
 if (command === 'next') {
   const [file, limit] = args;
-  console.log(JSON.stringify(pickNext(JSON.parse(readFileSync(file, 'utf8')), Number(limit)), null, 2));
+  print(pickNext(JSON.parse(readFileSync(file, 'utf8')), Number(limit)));
+} else if (command === 'ticket') {
+  const [repoName, ref, third, sessionId] = args;
+  const resume = third === '--resume' ? sessionId : undefined;
+  // Run from claude-kit: factory.json and the repo paths are relative to it.
+  const root = process.cwd();
+  print(
+    runTicket({
+      root,
+      config: JSON.parse(readFileSync(join(root, 'factory.json'), 'utf8')),
+      repoName,
+      ref,
+      stackOn: resume ? undefined : third,
+      resume,
+      answer: resume ? readFileSync(0, 'utf8') : undefined,
+    }),
+  );
 } else {
-  console.error(`Unknown command: ${command ?? '(none)'}. Use: next.`);
+  console.error(`Unknown command: ${command ?? '(none)'}. Use: next, ticket.`);
   process.exitCode = 1;
 }

@@ -1,0 +1,73 @@
+import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
+import { existsSync, mkdtempSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { test } from 'node:test';
+
+import { ensureWorktree, readResult, sessionArgs } from './session.mjs';
+
+const valueOf = (args, flag) => args[args.indexOf(flag) + 1];
+const settingsOf = (args) => JSON.parse(valueOf(args, '--settings'));
+
+test('servers that are not allowed are switched off', () => {
+  const args = sessionArgs(['playwright'], ['playwright', 'figma', 'stitch']);
+  assert.deepEqual(settingsOf(args).disabledMcpjsonServers, ['figma', 'stitch']);
+});
+
+test('an answer continues the same session', () => {
+  assert.equal(valueOf(sessionArgs([], [], 'abc'), '--resume'), 'abc');
+  assert.ok(!sessionArgs([], []).includes('--resume'));
+});
+
+test('the learning style is off and the project is loaded', () => {
+  const args = sessionArgs([], ['neon']);
+  assert.equal(settingsOf(args).enabledPlugins['learning-output-style@claude-plugins-official'], false);
+  assert.ok(!args.includes('--bare') && !args.includes('--setting-sources'));
+  assert.ok(!args.includes('--no-session-persistence'));
+  assert.equal(valueOf(args, '--permission-mode'), 'auto');
+  assert.equal(valueOf(args, '--permission-prompts'), 'none');
+});
+
+test('the result of the session is returned with its id', () => {
+  const structured = { outcome: 'pr', pr: 'url', summary: 's', decisions: [], howToCheck: 'h', question: null };
+  const stdout = JSON.stringify({ structured_output: structured, session_id: 'abc' });
+  assert.deepEqual(readResult(stdout), { ...structured, sessionId: 'abc' });
+});
+
+test('an error or no result stops the run and is not "stuck"', () => {
+  const limit = readResult(JSON.stringify({ is_error: true, result: 'Usage limit reached', session_id: 'abc' }));
+  assert.deepEqual([limit.outcome, limit.summary, limit.sessionId], ['stopped', 'Usage limit reached', 'abc']);
+  assert.equal(readResult('not json').outcome, 'stopped');
+  assert.equal(readResult('', 'claude: not found').summary, 'claude: not found');
+});
+
+function cloneWithOrigin() {
+  const root = mkdtempSync(join(tmpdir(), 'factory-'));
+  const git = (dir, ...args) => execFileSync('git', ['-C', dir, ...args], { encoding: 'utf8' }).trim();
+  const origin = join(root, 'origin');
+  const clone = join(root, 'clone');
+  execFileSync('git', ['init', '-q', '-b', 'main', origin]);
+  git(origin, 'config', 'user.name', 't');
+  git(origin, 'config', 'user.email', 't@example.com');
+  writeFileSync(join(origin, 'a.txt'), 'a');
+  git(origin, 'add', '-A');
+  git(origin, 'commit', '-qm', 'a');
+  execFileSync('git', ['clone', '-q', origin, clone]);
+  return { root, origin, clone, git };
+}
+
+test('the worktree starts from the fresh main of GitHub and is kept', () => {
+  const { root, origin, clone, git } = cloneWithOrigin();
+  writeFileSync(join(origin, 'b.txt'), 'b');
+  git(origin, 'add', '-A');
+  git(origin, 'commit', '-qm', 'b');
+
+  const dir = join(root, 'trees', 'x-1');
+  ensureWorktree(clone, dir, 'main');
+  assert.ok(existsSync(join(dir, 'b.txt')));
+
+  writeFileSync(join(dir, 'work.txt'), 'not committed');
+  ensureWorktree(clone, dir, 'main');
+  assert.ok(existsSync(join(dir, 'work.txt')));
+});

@@ -14,7 +14,7 @@
     {
       "name": "claude-kit",
       "path": ".",
-      "mcp": [],
+      "mcp": ["github", "context7"],
       "checks": ["node --test \"scripts/review/**/*.test.mjs\" \"settings/*.test.mjs\" \"skills/**/*.test.mjs\""]
     },
     {

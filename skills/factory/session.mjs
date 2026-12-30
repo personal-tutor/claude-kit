@@ -1,0 +1,89 @@
+// Makes the worktree of a ticket and runs its Claude session there, so the
+// session gets the CLAUDE.md, hooks, skills and MCP servers of that repo.
+import { execFileSync, spawnSync } from 'node:child_process';
+import { existsSync, readFileSync } from 'node:fs';
+import { join, resolve } from 'node:path';
+
+const nullable = { type: ['string', 'null'] };
+const SCHEMA = {
+  type: 'object',
+  properties: {
+    outcome: { enum: ['pr', 'stuck', 'question'] },
+    pr: nullable,
+    summary: { type: 'string' },
+    decisions: { type: 'array', items: { type: 'string' } },
+    howToCheck: { type: 'string' },
+    question: nullable,
+  },
+  required: ['outcome', 'pr', 'summary', 'decisions', 'howToCheck', 'question'],
+};
+
+export function sessionArgs(allowedMcp, repoMcp, resume) {
+  const settings = {
+    disabledMcpjsonServers: repoMcp.filter((name) => !allowedMcp.includes(name)),
+    // It would stop and ask the user to write a part of the code.
+    enabledPlugins: { 'learning-output-style@claude-plugins-official': false },
+  };
+  return [
+    '-p',
+    '--output-format', 'json',
+    '--json-schema', JSON.stringify(SCHEMA),
+    '--permission-mode', 'auto',
+    '--permission-prompts', 'none',
+    '--settings', JSON.stringify(settings),
+    ...(resume ? ['--resume', resume] : []),
+  ];
+}
+
+// Only the session itself says "stuck". No result means the run cannot go on.
+export function readResult(stdout, stderr = '') {
+  let out = {};
+  try {
+    out = JSON.parse(stdout);
+  } catch {
+    // Handled below: there is no result.
+  }
+  const sessionId = out.session_id ?? null;
+  if (!out.is_error && out.structured_output) return { ...out.structured_output, sessionId };
+  const summary = out.result || stderr || stdout || 'Claude gave no result.';
+  return { outcome: 'stopped', pr: null, summary, decisions: [], howToCheck: '', question: null, sessionId };
+}
+
+// An existing worktree is kept: it can have work of a stopped run.
+export function ensureWorktree(repo, dir, branch) {
+  if (existsSync(dir)) return;
+  const git = (...args) => execFileSync('git', ['-C', repo, ...args], { encoding: 'utf8' });
+  git('fetch', '-q', 'origin');
+  git('worktree', 'add', '-q', '--detach', dir, `origin/${branch}`);
+}
+
+function mcpServers(dir) {
+  const file = join(dir, '.mcp.json');
+  return existsSync(file) ? Object.keys(JSON.parse(readFileSync(file, 'utf8')).mcpServers ?? {}) : [];
+}
+
+export function runTicket({ root, config, repoName, ref, stackOn, resume, answer }) {
+  const repo = config.repos.find((r) => r.name === repoName);
+  if (!repo) throw new Error(`${repoName} is not in factory.json.`);
+  const number = Number(ref.split('#')[1]);
+  const dir = resolve(root, '..', '.factory-worktrees', `${repoName}-${number}`);
+  ensureWorktree(resolve(root, repo.path), dir, stackOn ?? 'main');
+
+  const prompt = resume
+    ? `The user answers your question:\n\n${answer}\n\nGo on with the ticket.`
+    : [
+        readFileSync(join(import.meta.dirname, 'ticket-prompt.md'), 'utf8'),
+        `Ticket: ${ref}`,
+        `Base branch: ${stackOn ?? 'main'}`,
+        `Tries: ${config.limits.tries}`,
+        `Checks:\n${repo.checks.map((check) => `- ${check}`).join('\n')}`,
+      ].join('\n\n');
+
+  const run = spawnSync('claude', sessionArgs(repo.mcp, mcpServers(dir), resume), {
+    cwd: dir,
+    input: prompt,
+    encoding: 'utf8',
+    maxBuffer: 64 * 1024 * 1024,
+  });
+  return readResult(run.stdout ?? '', run.error?.message ?? run.stderr);
+}
