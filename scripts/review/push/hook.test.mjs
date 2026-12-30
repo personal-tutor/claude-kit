@@ -161,3 +161,11 @@ test('the fourth round in a row passes, and the count starts again', () => {
   assert.match(fourth.warning, /a\.txt/);
   assert.equal(push('e').block, true);
 });
+
+test('a push without a branch name has no round limit', () => {
+  const { root, git, commit } = repo();
+  git('switch', '-q', '--detach');
+  const fake = model([{ ...finding, severity: 'low' }]);
+  const push = (text) => (commit(text), check(input(root), fake));
+  assert.deepEqual(['a', 'b', 'c', 'd'].map((t) => push(t).block), [true, true, true, true]);
+});

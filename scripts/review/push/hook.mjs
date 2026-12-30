@@ -71,10 +71,12 @@ function checkCommit(dir, git, source, model) {
 
   // Blocked rounds in a row on this branch. "high" does not count: it never passes.
   const branch = git('rev-parse', '--abbrev-ref', source);
+  // A detached HEAD or a commit id is no branch: nothing to count.
+  const named = branch !== '' && branch !== 'HEAD';
   const counter = join(folder, `rounds-${encodeURIComponent(branch)}`);
   let rounds = 0;
   try {
-    rounds = Number(readFileSync(counter, 'utf8'));
+    if (named) rounds = Number(readFileSync(counter, 'utf8'));
   } catch {
     // No blocked round yet.
   }
@@ -92,7 +94,7 @@ function checkCommit(dir, git, source, model) {
   mkdirSync(folder, { recursive: true });
   // A push that passes starts the count again.
   if (!result.block) rmSync(counter, { force: true });
-  else if (!saved && result.state === 'shown') writeFileSync(counter, String(rounds + 1));
+  else if (named && !saved && result.state === 'shown') writeFileSync(counter, String(rounds + 1));
   if (checked) {
     writeFileSync(cache, JSON.stringify({ state: result.state, findings }));
   }
