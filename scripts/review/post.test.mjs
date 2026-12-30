@@ -62,3 +62,19 @@ test('the script fails with a message when the review output is empty', () => {
   assert.equal(result.status, 1);
   assert.match(result.stderr, /No review output/);
 });
+
+test('publish posts the other inline comments when one is refused', () => {
+  const api = fakeApi();
+  const send = api.send;
+  api.send = (method, path, body) => {
+    if (body?.line === 1) throw new Error('422');
+    send(method, path, body);
+  };
+  const findings = [1, 2].map((line) => ({ severity: 'low', file: 'a.ts', line, text: 't' }));
+  const two = { ...env, REVIEW_OUTPUT: JSON.stringify({ summary: 's', findings }) };
+  assert.throws(() => publish(two, api), /422/);
+  assert.deepEqual(api.calls, [
+    'POST repos/o/r/issues/1/comments',
+    'POST repos/o/r/pulls/1/comments',
+  ]);
+});

@@ -39,3 +39,9 @@ test('planInline never deletes comments of other users', () => {
   const other = old(3, { user: { login: 'someone' } });
   assert.deepEqual(planInline([], [other], lines).toDelete, []);
 });
+
+test('a comment of a deleted account is skipped', () => {
+  const ghost = old(4, { user: null });
+  assert.equal(findOwnComment([ghost]), null);
+  assert.deepEqual(planInline([], [ghost], lines).toDelete, []);
+});

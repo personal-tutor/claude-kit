@@ -5,7 +5,7 @@ import { INLINE_MARKER, MARKER, formatInline } from './format.mjs';
 const BOT = 'github-actions[bot]';
 
 const isOurs = (comment, marker) =>
-  comment.user.login === BOT && comment.body.startsWith(marker);
+  comment.user?.login === BOT && comment.body.startsWith(marker);
 
 export function findOwnComment(comments) {
   return comments.find((c) => isOurs(c, MARKER))?.id ?? null;
