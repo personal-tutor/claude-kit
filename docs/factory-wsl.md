@@ -117,6 +117,7 @@ In a session, `/sandbox` shows no missing dependency. Then ask Claude to check, 
 
 | Check | Expected |
 |---|---|
+| `git status` and `git fetch` in each clone | pass. If git says `failed to read .git/commondir`, the rule for that file must change: tell Claude |
 | The checks of each repo from `factory.json` | pass |
 | `touch ~/x` | fails |
 | `curl https://example.com` | fails |
