@@ -76,13 +76,16 @@ test('every form of rebase is denied', () => {
     'git pull --rebase=true',
     'git pull --rebase=merges origin main',
     'git -c a=b pull --rebase=interactive',
+    'git pull --rebase=i',
+    'git pull origin main --rebase=yes',
+    'git -c pull.rebase=true pull',
   ]) {
     assert.equal(denied(command), true, command);
   }
 });
 
 test('an ordinary pull and a branch with a similar name are allowed', () => {
-  for (const command of ['git pull', 'git pull --rebase=false', 'git pull --ff-only origin main', 'git push -u origin feat/prune-mirror']) {
+  for (const command of ['git pull', 'git pull --no-rebase', 'git pull --ff-only origin main', 'git push -u origin feat/prune-mirror']) {
     assert.equal(denied(command), false, command);
   }
 });
