@@ -76,7 +76,8 @@ function checkCommit(dir, git, source, model) {
   const counter = join(folder, `rounds-${encodeURIComponent(branch)}`);
   let rounds = 0;
   try {
-    if (named) rounds = Number(readFileSync(counter, 'utf8'));
+    // A broken file must not turn off the round limit.
+    if (named) rounds = Number(readFileSync(counter, 'utf8')) || 0;
   } catch {
     // No blocked round yet.
   }
