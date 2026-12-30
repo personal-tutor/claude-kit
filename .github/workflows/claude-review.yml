@@ -8,7 +8,7 @@ on:
       kit_ref:
         description: Ref of claude-kit with the review rules and the comment script
         type: string
-        default: review-v3
+        default: review-v4
     secrets:
       CLAUDE_CODE_OAUTH_TOKEN:
         description: Token of the Claude subscription (claude setup-token)
@@ -115,3 +115,7 @@ jobs:
         run: |
           gh pr diff "$PR_NUMBER" --repo "$REPO" > "$DIFF_FILE"
           node scripts/review/post.mjs
+      - name: Fail on high findings
+        env:
+          REVIEW_OUTPUT: ${{ needs.review.outputs.review }}
+        run: node scripts/review/gate.mjs

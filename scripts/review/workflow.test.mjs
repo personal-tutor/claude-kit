@@ -72,3 +72,8 @@ test('the workflow and its caller are on the same release', () => {
 test('the CI review has a fixed effort', () => {
   assert.match(workflow, /--effort high/);
 });
+
+test('a high finding turns the check red after the comments are posted', () => {
+  const gate = workflow.indexOf('review/gate.mjs');
+  assert.ok(gate > workflow.indexOf('review/post.mjs'));
+});
