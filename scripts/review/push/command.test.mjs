@@ -1,0 +1,33 @@
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+
+import { readPush } from './command.mjs';
+
+test('readPush ignores commands without a push', () => {
+  for (const command of ['git status', 'echo "git push"', 'git commit -m "docs: git push"']) {
+    assert.equal(readPush(command), null, command);
+  }
+});
+
+test('readPush reads the folder and the branch', () => {
+  assert.deepEqual(readPush('git push'), { dir: null, sources: ['HEAD'], implicit: true });
+  assert.deepEqual(readPush('git -C ../a push -u origin feat/x'), { dir: '../a', sources: ['feat/x'], implicit: false });
+  assert.deepEqual(readPush('cd "/e/my repo" && git push origin v1'), { dir: '/e/my repo', sources: ['v1'], implicit: false });
+  assert.deepEqual(readPush('timeout 120 git push origin HEAD:feat/y 2>&1 | tail -3'), { dir: null, sources: ['HEAD'], implicit: false });
+});
+
+test('readPush refuses a push to main', () => {
+  for (const command of ['git push origin main', 'git push origin HEAD:master', 'git push origin :main']) {
+    assert.match(readPush(command).refuse, /main/, command);
+  }
+});
+
+test('readPush refuses what it cannot review', () => {
+  assert.match(readPush('git commit -am x && git push').refuse, /own command/);
+  assert.match(readPush('git -C "../$r" push').refuse, /literal/);
+  assert.match(readPush('git push --all').refuse, /one branch/);
+});
+
+test('readPush lets a branch be deleted', () => {
+  assert.deepEqual(readPush('git push origin --delete old').sources, []);
+});

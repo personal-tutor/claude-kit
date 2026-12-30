@@ -29,6 +29,17 @@ To release a change of the workflow, the rules or the script:
 2. After the merge, create the tag `review-vN` on `main`.
 3. Change the tag in the `review.yml` of each repo.
 
+## Review before push
+
+When Claude runs `git push`, a hook (`scripts/review/push/`) reviews the commits that are not on GitHub yet, in a new read-only session with the same `docs/review-rules.md`.
+
+- `high`: blocked. A second session first tries to disprove the finding.
+- `medium` and `low`: the first push is stopped with the list. Pushing the same commit again passes.
+- A push to `main` is blocked. If the review cannot run, the push passes with a warning.
+- It does not run for your own pushes, and it is not a security boundary.
+
+Repos get it from the `dev-kit` plugin (`hooks/hooks.json`): update the plugin. This repo sets it in `.claude/settings.json`.
+
 ## Before you start
 
 - Set the `GITHUB_PAT` environment variable. Without it `/mcp` shows `github` as failed.
