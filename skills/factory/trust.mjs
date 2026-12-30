@@ -1,43 +1,57 @@
 // A session and the push hook start outside the sandbox, and code in the sandbox
 // can write in a worktree. So the worktree is checked before a session reads it.
 import { execFileSync } from 'node:child_process';
-import { lstatSync, readdirSync, realpathSync } from 'node:fs';
+import { existsSync, lstatSync, readdirSync, realpathSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 
-// What Claude Code runs or obeys when it starts in a folder.
-const CLAUDE_FILES = ['.claude', '.mcp.json', 'CLAUDE.local.md'];
+// What Claude Code runs or obeys: in the folder where it starts and, for skills, deeper.
+const isClaudeFile = (path) => path === '.mcp.json' || /(^|\/)(\.claude(\/|$)|CLAUDE\.local\.md$)/.test(path);
+// Installed packages can bring such files, and a session does not work in them.
+const SKIPPED = new Set(['.git', 'node_modules']);
 
 const git = (dir, ...args) =>
-  execFileSync(
-    'git',
-    ['-C', dir, '--no-replace-objects', '-c', 'advice.graftFileDeprecated=false', '-c', 'core.hooksPath=/dev/null', '-c', 'core.fsmonitor=false', ...args],
-    { encoding: 'utf8', env: { ...process.env, GIT_GRAFT_FILE: '/dev/null' } },
-  ).trim();
+  execFileSync('git', ['-C', dir, '-c', 'core.hooksPath=/dev/null', '-c', 'core.fsmonitor=false', ...args], {
+    encoding: 'utf8',
+    maxBuffer: 32 * 1024 * 1024,
+  }).trim();
 
 const gitFolder = (dir) => realpathSync.native(resolve(dir, git(dir, 'rev-parse', '--git-common-dir')));
 
-function filesOnDisk(dir, path) {
-  const stat = lstatSync(join(dir, path), { throwIfNoEntry: false });
-  if (!stat) return [];
-  if (stat.isDirectory()) return readdirSync(join(dir, path)).flatMap((name) => filesOnDisk(dir, `${path}/${name}`));
-  // A link can point anywhere, so it never matches.
-  return [[path, stat.isFile() ? git(dir, 'hash-object', `--path=${path}`, path) : 'link']];
+// The git data of the repo can be changed in the sandbox, so main is read from a
+// copy that only this script writes.
+function fetchMirror(repo, mirror) {
+  const url = git(repo, 'remote', 'get-url', 'origin');
+  if (!existsSync(mirror)) execFileSync('git', ['clone', '-q', '--bare', url, mirror], { encoding: 'utf8' });
+  git(mirror, 'fetch', '-q', url, '+refs/heads/main:refs/heads/main');
 }
 
-export function assertTrusted(repo, dir) {
+function claudeFilesOnDisk(dir, folder = '') {
+  return readdirSync(join(dir, folder), { withFileTypes: true }).flatMap((entry) => {
+    const path = folder ? `${folder}/${entry.name}` : entry.name;
+    if (entry.isDirectory()) return SKIPPED.has(entry.name) ? [] : claudeFilesOnDisk(dir, path);
+    return isClaudeFile(path) ? [path] : [];
+  });
+}
+
+export function assertTrusted(repo, dir, mirror) {
   if (gitFolder(dir) !== gitFolder(repo)) throw new Error('The worktree is not trusted: it uses another git folder.');
-  git(repo, 'fetch', '-q', 'origin');
-  // The last commit of the branch that is on main: an old branch is fine.
+  fetchMirror(repo, mirror);
+  // The repo only names the last commit of the branch that is on main (an old
+  // branch is fine), and the copy confirms it.
   const base = git(dir, 'merge-base', 'HEAD', 'refs/remotes/origin/main');
-  const onMain = git(dir, 'ls-tree', '-r', '-z', base, '--', ...CLAUDE_FILES)
+  git(mirror, 'merge-base', '--is-ancestor', base, 'main');
+  const onMain = git(mirror, 'ls-tree', '-r', '-z', base)
     .split('\0')
     .filter(Boolean)
-    .map((line) => {
-      const [meta, path] = line.split('\t');
-      return `${path} ${meta.split(' ')[2]}`;
-    });
-  const onDisk = CLAUDE_FILES.flatMap((path) => filesOnDisk(dir, path)).map(([path, sha]) => `${path} ${sha}`);
+    .map((line) => line.split('\t'))
+    .filter(([, path]) => isClaudeFile(path))
+    .map(([meta, path]) => `${path} ${meta.split(' ')[2]}`);
+  const onDisk = claudeFilesOnDisk(dir).map((path) => {
+    // A link can point anywhere, so it never matches.
+    const isFile = lstatSync(join(dir, path)).isFile();
+    return `${path} ${isFile ? git(mirror, 'hash-object', `--path=${path}`, resolve(dir, path)) : 'link'}`;
+  });
   if (onMain.sort().join('\n') !== onDisk.sort().join('\n')) {
-    throw new Error(`The worktree is not trusted: ${CLAUDE_FILES.join(' or ')} differs from main.`);
+    throw new Error('The worktree is not trusted: its Claude files differ from main.');
   }
 }

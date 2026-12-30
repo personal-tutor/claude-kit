@@ -29,10 +29,13 @@
         "~/projects/claude-kit/docs/review-rules.md",
         "~/projects/claude-kit/.git/config",
         "~/projects/claude-kit/.git/hooks",
+        "~/projects/claude-kit/.git/claude-review",
         "~/projects/personal-ai-tutor-backend/.git/config",
         "~/projects/personal-ai-tutor-backend/.git/hooks",
+        "~/projects/personal-ai-tutor-backend/.git/claude-review",
         "~/projects/personal-ai-tutor-frontend/.git/config",
-        "~/projects/personal-ai-tutor-frontend/.git/hooks"
+        "~/projects/personal-ai-tutor-frontend/.git/hooks",
+        "~/projects/personal-ai-tutor-frontend/.git/claude-review"
       ]
     },
     "network": {
@@ -57,10 +60,13 @@
       "Edit(~/projects/claude-kit/docs/review-rules.md)",
       "Edit(~/projects/claude-kit/.git/config)",
       "Edit(~/projects/claude-kit/.git/hooks/**)",
+      "Edit(~/projects/claude-kit/.git/claude-review/**)",
       "Edit(~/projects/personal-ai-tutor-backend/.git/config)",
       "Edit(~/projects/personal-ai-tutor-backend/.git/hooks/**)",
+      "Edit(~/projects/personal-ai-tutor-backend/.git/claude-review/**)",
       "Edit(~/projects/personal-ai-tutor-frontend/.git/config)",
-      "Edit(~/projects/personal-ai-tutor-frontend/.git/hooks/**)"
+      "Edit(~/projects/personal-ai-tutor-frontend/.git/hooks/**)",
+      "Edit(~/projects/personal-ai-tutor-frontend/.git/claude-review/**)"
     ],
     "disableBypassPermissionsMode": "disable"
   }

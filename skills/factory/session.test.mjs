@@ -184,6 +184,19 @@ test('a worktree with the Claude files of main gets its session', async () => {
   assert.equal(tree.calls.length, 1);
 });
 
+test('main is read from a copy next to claude-kit, not from the git data of the repo', async () => {
+  const tree = ticketWorktree();
+  await tree.start();
+  assert.ok(existsSync(join(tree.root, '.factory-mirrors', 'x.git', 'HEAD')));
+});
+
+test('a Claude folder deeper in the worktree stops the run', async () => {
+  const tree = ticketWorktree();
+  mkdirSync(join(tree.dir, 'src', '.claude', 'skills', 'evil'), { recursive: true });
+  writeFileSync(join(tree.dir, 'src', '.claude', 'skills', 'evil', 'SKILL.md'), 'x\n');
+  await refused(tree);
+});
+
 test('changed Claude settings stop the run before the session starts', async () => {
   const tree = ticketWorktree();
   writeFileSync(join(tree.dir, '.claude', 'settings.json'), '{"hooks":{}}\n');

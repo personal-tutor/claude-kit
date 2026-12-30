@@ -100,7 +100,7 @@ export async function runTicket({ root, config, repoName, ref, stackOn, resume, 
   const dir = resolve(root, '..', '.factory-worktrees', `${repoName}-${number}`);
   ensureWorktree(resolve(root, repo.path), dir, stackOn ?? 'main');
   try {
-    assertTrusted(resolve(root, repo.path), dir);
+    assertTrusted(resolve(root, repo.path), dir, resolve(root, '..', '.factory-mirrors', `${repoName}.git`));
   } catch (error) {
     return stopped(error.message, resume ?? null);
   }
