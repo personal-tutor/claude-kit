@@ -16,7 +16,7 @@
       "name": "personal-ai-tutor-backend",
       "path": "../personal-ai-tutor-backend",
       "mcp": ["github", "context7"],
-      "checks": ["pnpm install --frozen-lockfile", "pnpm typecheck", "pnpm lint", "pnpm format:check", "pnpm test", "pnpm test:e2e", "pnpm build"]
+      "checks": ["pnpm install --frozen-lockfile", "pnpm typecheck", "pnpm lint", "pnpm format:check", "pnpm test", "pnpm test:e2e", "pnpm build", "[ ! -d ai-service ] || uv --directory ai-service sync --locked", "[ ! -d ai-service ] || uv --directory ai-service run --locked ruff check", "[ ! -d ai-service ] || uv --directory ai-service run --locked ruff format --check", "[ ! -d ai-service ] || uv --directory ai-service run --locked pytest"]
     },
     {
       "name": "personal-ai-tutor-frontend",

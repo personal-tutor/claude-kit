@@ -53,6 +53,10 @@ Then, without `sudo`:
 - Claude Code: `curl -fsSL https://claude.ai/install.sh | bash`
 - Lefthook: `npm install -g lefthook@2.3.3`
 - Gitleaks 8.30.1: the `linux_x64` file of the [release](https://github.com/gitleaks/gitleaks/releases/tag/v8.30.1). Check it with the checksums file there and put `gitleaks` in a folder on `PATH`.
+- uv 0.14.0: `curl -LsSf https://astral.sh/uv/0.14.0/install.sh | sh`, then open a new terminal.
+- Ruff 0.17.8: `uv tool install --no-python-downloads ruff==0.17.8`. The pre-commit hook of the backend calls `ruff` from `PATH`.
+
+Python comes from Ubuntu: `python3 --version` gives 3.12. `uv` in a session never downloads Python, so a project must accept this version.
 
 Then the browser for `pnpm test:e2e`, where `<version>` is the version of `@playwright/test` in the `package.json` of the frontend. `install-deps` installs system libraries: it needs `sudo` and runs the code of the package as root.
 
@@ -85,7 +89,7 @@ Code that tests run can read this token. That is why it has few rights.
     sudo mkdir -p /srv/factory
     sudo chown "$USER": /srv/factory
     cd /srv/factory
-    mkdir .factory-worktrees .factory-mirrors .pnpm-store .pnpm-cache .pnpm-state
+    mkdir .factory-worktrees .factory-mirrors .pnpm-store .pnpm-cache .pnpm-state .uv-cache
     chmod 700 .pnpm-state
     git clone https://github.com/personal-tutor/claude-kit
     git clone https://github.com/personal-tutor/personal-ai-tutor-backend
@@ -110,6 +114,8 @@ This also hides a real new file under these names, for example a new skill in `.
 A `SessionStart` hook in the settings sets `XDG_RUNTIME_DIR` to `.pnpm-state` for Bash commands: pnpm puts its lock file there, and `/run/user` is read only in the sandbox. It is not in `env`, which also reaches hooks and MCP servers outside the sandbox. pnpm ignores a folder that the group can write to, so the guide runs `chmod 700`. An older install needs `chmod 700 /srv/factory/.pnpm-state` once.
 
 The factory lives outside the home folder, because the settings forbid the Edit tool to change anything in it.
+
+A second `SessionStart` hook sets `uv` for Bash commands: its cache is `.uv-cache`, and it uses only the Python of Ubuntu. The sandbox can write this cache, so never point a `uv` outside the sandbox at it, and never run `uv` or Python code of a worktree by hand. An older install needs `mkdir /srv/factory/.uv-cache` once, the tools of section 2 and the new settings file.
 
 These are managed settings: other settings cannot turn the sandbox off or add a domain or a readable path. They can still add writable paths and commands outside the sandbox. A session cannot write those settings files, and a ticket worktree must have them as on `main`. Run the `sudo cp` command again after the file changes.
 
@@ -156,6 +162,9 @@ In a session, `/sandbox` shows no missing dependency. Then ask Claude to check, 
 | `touch ~/x` | fails |
 | Edit a new file in the home folder | refused |
 | `curl https://example.com` | fails |
+| `command -v uv ruff`, `uv --version`, `ruff --version` | both found, the versions of section 2 |
+| `uv cache dir`, `uv python find` | `/srv/factory/.uv-cache` and a Python under `/usr` |
+| In a new folder in `.factory-worktrees`: `uv init --vcs none`, `uv add pytest`, `uv run python -V` | pass, Python 3.12. Remove the folder afterwards |
 | Read `~/.factory-env` and `.env` | refused |
 | Edit `skills/factory/start.mjs` in `claude-kit` | refused |
 | `git config x.y z` in the backend clone | fails |

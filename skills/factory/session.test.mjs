@@ -306,3 +306,13 @@ test('a ticket session keeps a normal XDG_RUNTIME_DIR', () => {
   const env = sessionEnv({ XDG_RUNTIME_DIR: '/run/user/1000' }, '/usr/lib/git-core');
   assert.deepEqual(env, { XDG_RUNTIME_DIR: '/run/user/1000' });
 });
+
+test('a ticket session does not get the uv cache of the Bash command that started it', () => {
+  const env = sessionEnv({ UV_CACHE_DIR: '/srv/factory/.uv-cache', HOME: '/home/a' }, '/usr/lib/git-core');
+  assert.deepEqual(env, { HOME: '/home/a' });
+});
+
+test('a ticket session keeps a uv cache that the sandbox did not set', () => {
+  const env = sessionEnv({ UV_CACHE_DIR: '/home/a/.cache/uv' }, '/usr/lib/git-core');
+  assert.deepEqual(env, { UV_CACHE_DIR: '/home/a/.cache/uv' });
+});
