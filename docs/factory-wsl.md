@@ -53,6 +53,7 @@ Then, without `sudo`:
 - Claude Code: `curl -fsSL https://claude.ai/install.sh | bash`
 - Lefthook: `npm install -g lefthook@2.3.3`
 - Gitleaks 8.30.1: the `linux_x64` file of the [release](https://github.com/gitleaks/gitleaks/releases/tag/v8.30.1). Check it with the checksums file there and put `gitleaks` in a folder on `PATH`.
+
 Then the browser for `pnpm test:e2e`, with the version of `@playwright/test` in the `package.json` of the frontend. `install-deps` installs system libraries: it needs `sudo` and runs the code of the package as root.
 
       cd ~
