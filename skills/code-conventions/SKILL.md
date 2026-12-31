@@ -49,7 +49,7 @@ When nobody watches the session (a factory run), a message to the user in the mi
 
 - Write it in the result of the session. When it is about the pull request, also write it in a comment there. A comment and a result are public: no secrets, local paths or raw output.
 - Do not wait for an answer: go on with the steps that do not need one.
-- When the Claude review still runs, wait up to 15 minutes in total. If it still runs then, do not report the pull request as ready: stop with a question.
+- When the Claude review still runs, wait up to 20 minutes in total. If it still runs then, do not report the pull request as ready: stop with a question.
 - When a check or the Claude review did not run, do not report the pull request as ready. Stop with a question.
 
 ## Security and cost
