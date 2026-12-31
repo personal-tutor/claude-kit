@@ -8,7 +8,7 @@
 1. The user gives a name and, if wanted, materials: links and pasted text. PDF files come in step B.
 2. The app searches for official documentation.
 3. The app proposes sources and a plan: an ordered list of subtopics, grouped into a few sections.
-4. The user removes, adds and reorders items, then approves. Known subtopics are removed here; the starting test comes in step B.
+4. The user ticks or unticks the sources, removes, adds and reorders the items of the plan, then approves. Known subtopics are removed here; the starting test comes in step B.
 5. The plan can be edited after approval too. Removing a passed subtopic warns first, because its exercises are deleted with it. If the sources do not cover a new subtopic, the agent looks for more official documentation and the user confirms it before generation.
 
 ## Learning a subtopic

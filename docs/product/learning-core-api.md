@@ -19,11 +19,11 @@
 
 - **Code-first:** the schema is generated from TypeScript classes in Nest.js. The frontend generates its types from the schema.
 - **Long generation:** a mutation returns the topic with the status `generating` at once, and the frontend polls. No subscriptions yet.
-- **Generation state:** `Topic.generation` has the current step (searching sources, drafting the plan) and an error code (search failed, generation failed, monthly limit reached). It is empty when nothing runs and nothing failed. A failed topic keeps the status `generating` and has an error code: the frontend stops polling then. `retryTopicGeneration` starts a failed one again.
-- **Editing a plan:** `updatePlan` takes the whole plan: the chosen sources, and sections with their subtopics in order. An existing section or subtopic is sent with its ID, one without an ID is new, and one that is left out is deleted. Sources are never deleted here: the list has the IDs of the approved ones, and the other sources of the topic only become not approved. In step A the user cannot add a link or text after `createTopic`. It also works on an approved topic. A new subtopic is saved as not started.
+- **Generation state:** `Topic.generation` has the current step (searching sources, drafting the plan) and an error code (search failed, generation failed, monthly limit reached). It is empty when nothing runs and nothing failed. A failed topic keeps the status `generating` and has an error code: the frontend stops polling then. `retryTopicGeneration` starts a failed one again; it is refused while the monthly limit is reached.
+- **Editing a plan:** `updatePlan` takes the `planVersion` that the client read and the whole plan: the chosen sources, and sections with their subtopics in order. An existing section or subtopic is sent with its ID, one without an ID is new, and one that is left out is deleted. Sources are never deleted here: the list has the IDs of the approved ones, and the other sources of the topic only become not approved. In step A the user cannot add a link or text after `createTopic`. A call with an old `planVersion` is refused, so a second tab cannot delete what it has not seen. It also works on an approved topic. A new subtopic is saved as not started.
 - **Generation on demand:** `generateSubtopic` generates a subtopic that is ahead of the queue. It is refused when the monthly limit is reached.
 - **Chat:** step A returns the whole answer at once. Streaming comes later.
-- **Pagination:** lists that grow use cursor connections with `totalCount`. `first` is at most 100.
+- **Pagination:** lists that grow use cursor connections with `totalCount`. A query with `first` above 100 is refused.
 - **Query limits:** a query above the depth or complexity limit is refused.
 
 ## Submitting an answer
