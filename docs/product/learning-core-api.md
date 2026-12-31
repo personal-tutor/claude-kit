@@ -7,7 +7,7 @@
 
 | Screen | Queries | Mutations |
 |---|---|---|
-| Topics | `topics`, `archivedTopics`, `topic(id)` | `createTopic`, `updatePlan`, `approvePlan`, `archiveTopic`, `restoreTopic`, `deleteTopic` |
+| Topics | `topics`, `archivedTopics`, `topic(id)` | `createTopic`, `updatePlan`, `approvePlan`, `retryTopicGeneration`, `archiveTopic`, `restoreTopic`, `deleteTopic` |
 | Subtopic and chat | `subtopic(id)` | `generateSubtopic`, `askQuestion` (with an optional exercise as context), `saveAnswerToSummary`, `createExerciseFromAnswer` |
 | Repetition | `today` | `submitAttempt` |
 | Exercise | | `updateExercise`, `deleteExercise`, `regenerateExercise`, `toggleExerciseSaved` |
@@ -19,10 +19,12 @@
 
 - **Code-first:** the schema is generated from TypeScript classes in Nest.js. The frontend generates its types from the schema.
 - **Long generation:** a mutation returns the topic with the status `generating` at once, and the frontend polls. No subscriptions yet.
-- **Editing a plan:** `updatePlan` also works on an approved topic. A new subtopic is saved as not started.
+- **Generation state:** `Topic.generation` has the current step (searching sources, drafting the plan) and an error code (search failed, monthly limit reached). It is empty when nothing runs and nothing failed. `retryTopicGeneration` starts a failed one again.
+- **Editing a plan:** `updatePlan` takes the whole plan: the chosen sources, and sections with their subtopics in order. It also works on an approved topic. A new subtopic is saved as not started.
 - **Generation on demand:** `generateSubtopic` generates a subtopic that is ahead of the queue. It is refused when the monthly limit is reached.
 - **Chat:** step A returns the whole answer at once. Streaming comes later.
-- **Pagination:** lists that grow use cursor connections with `totalCount`.
+- **Pagination:** lists that grow use cursor connections with `totalCount`. `first` is at most 100.
+- **Query limits:** a query above the depth or complexity limit is refused.
 
 ## Submitting an answer
 
