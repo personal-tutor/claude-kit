@@ -1,9 +1,17 @@
 // PreToolUse hook: reviews what Claude is about to push.
 // Exit code 2 blocks the command, and Claude reads the text on stderr.
 import { execFileSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import {
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  realpathSync,
+  rmSync,
+  writeFileSync,
+} from 'node:fs';
 import { homedir, tmpdir } from 'node:os';
-import { join, resolve } from 'node:path';
+import { delimiter, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { claude } from './claude.mjs';
@@ -102,15 +110,31 @@ function checkCommit(dir, git, source, model) {
   return result;
 }
 
-export function check({ cwd, tool_input }, model = claude) {
+// In the sandbox the hook runs outside it. A repo made there can have git config
+// that starts a program, so only the listed git folders are used.
+// A folder that cannot be checked is not listed: the folder can appear before the push runs.
+function isListed(dir, git, list) {
+  try {
+    const folder = realpathSync.native(resolve(dir, git('rev-parse', '--git-common-dir')));
+    return list.split(delimiter).some((repo) => existsSync(repo) && realpathSync.native(repo) === folder);
+  } catch {
+    return false;
+  }
+}
+
+export function check({ cwd, tool_input }, model = claude, env = process.env) {
   const push = readPush(tool_input?.command ?? '');
   if (!push) return PASS;
   if (push.refuse) return { block: true, message: push.refuse };
 
   try {
     const dir = resolve(cwd, expandHome(fromShell(push.dir ?? '.')));
+    const safe = ['-c', 'core.hooksPath=/dev/null', '-c', 'core.fsmonitor=false'];
     const git = (...args) =>
-      execFileSync('git', ['-C', dir, ...args], { encoding: 'utf8', maxBuffer: 32 * 1024 * 1024 }).trim();
+      execFileSync('git', ['-C', dir, ...safe, ...args], { encoding: 'utf8', maxBuffer: 32 * 1024 * 1024 }).trim();
+    if (env.REVIEW_REPOS && !isListed(dir, git, env.REVIEW_REPOS)) {
+      return { block: true, message: 'This folder is not a repo of the factory. Push from a repo or a worktree of it.' };
+    }
     if (push.implicit && /^(main|master)$/.test(git('branch', '--show-current'))) {
       return { block: true, message: 'Do not push to main. Open a pull request.' };
     }

@@ -7,6 +7,9 @@ import { test } from 'node:test';
 
 import { check, expandHome } from './hook.mjs';
 
+// The WSL settings set it, and these tests use their own repos.
+delete process.env.REVIEW_REPOS;
+
 // A repo with one commit on "GitHub" and one that is not pushed.
 function repo() {
   const root = mkdtempSync(join(tmpdir(), 'push-'));
@@ -188,6 +191,20 @@ test('a name that git does not know is blocked, not passed', () => {
   assert.match(result.message, /no-such-name/);
 });
 
+test('with a list of repos, a push from another repo is blocked before git runs a hook', () => {
+  const known = repo();
+  const other = repo();
+  const fake = model([]);
+  const env = { REVIEW_REPOS: join(known.root, '.git') };
+
+  const result = check(input(other.root), fake, env);
+
+  assert.equal(result.block, true);
+  assert.match(result.message, /not a repo of the factory/);
+  assert.equal(fake.calls.length, 0);
+  assert.equal(check(input(known.root), fake, env).block, false);
+});
+
 test('a broken round counter counts as 0', () => {
   const { root } = repo();
   const folder = join(root, '.git', 'claude-review');
@@ -196,4 +213,14 @@ test('a broken round counter counts as 0', () => {
   writeFileSync(counter, 'broken');
   assert.equal(check(input(root), model([{ ...finding, severity: 'low' }])).block, true);
   assert.equal(readFileSync(counter, 'utf8'), '1');
+});
+
+test('with a list of repos, a folder that cannot be checked is blocked', () => {
+  const known = repo();
+  const env = { REVIEW_REPOS: join(known.root, '.git') };
+
+  const result = check(input(known.root, 'cd later && git push origin x'), model([]), env);
+
+  assert.equal(result.block, true);
+  assert.match(result.message, /not a repo of the factory/);
 });

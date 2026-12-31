@@ -5,6 +5,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 
 import { runProcess } from './process.mjs';
+import { assertOwnGitFolder, assertTrusted } from './trust.mjs';
 
 const nullable = { type: ['string', 'null'] };
 const SCHEMA = {
@@ -22,12 +23,19 @@ const SCHEMA = {
 
 // "servers" come from .mcp.json files. Nothing else is loaded: no server of a
 // plugin, of the user settings or of claude.ai.
-export function sessionArgs(allowedMcp, servers, resume) {
-  const mcpServers = Object.fromEntries(Object.entries(servers).filter(([name]) => allowedMcp.includes(name)));
+export function sessionArgs(allowedMcp, servers, resume, platform = process.platform) {
+  // A server with a command and a language server run outside the sandbox and can
+  // load code from the node_modules of the worktree. Linux is the sandbox setup.
+  const allowed = ([name, server]) => allowedMcp.includes(name) && !(platform === 'linux' && server.command);
+  const mcpServers = Object.fromEntries(Object.entries(servers).filter(allowed));
   const settings = {
     disableClaudeAiConnectors: true,
     // It would stop and ask the user to write a part of the code.
-    enabledPlugins: { 'learning-output-style@claude-plugins-official': false },
+    enabledPlugins: {
+      'learning-output-style@claude-plugins-official': false,
+      'typescript-lsp@claude-plugins-official': false,
+      'pyright-lsp@claude-plugins-official': false,
+    },
   };
   return [
     '-p',
@@ -64,13 +72,18 @@ export function readResult(stdout, stderr = '') {
   const sessionId = out.session_id ?? null;
   if (!out.is_error && out.structured_output) return { ...out.structured_output, sessionId };
   const summary = out.result || stderr || stdout || 'Claude gave no result.';
-  return { outcome: 'stopped', pr: null, summary, decisions: [], howToCheck: '', question: null, sessionId };
+  return stopped(summary, sessionId);
 }
+
+const stopped = (summary, sessionId) => ({
+  outcome: 'stopped', pr: null, summary, decisions: [], howToCheck: '', question: null, sessionId,
+});
 
 // An existing worktree is kept: it can have work of a stopped run.
 export function ensureWorktree(repo, dir, branch) {
   if (existsSync(dir)) return;
-  const git = (...args) => execFileSync('git', ['-C', repo, ...args], { encoding: 'utf8' });
+  const git = (...args) =>
+    execFileSync('git', ['-C', repo, '-c', 'core.hooksPath=/dev/null', ...args], { encoding: 'utf8' });
   git('fetch', '-q', 'origin');
   git('worktree', 'add', '-q', '--detach', dir, `origin/${branch}`);
 }
@@ -85,7 +98,13 @@ export async function runTicket({ root, config, repoName, ref, stackOn, resume, 
   if (!repo) throw new Error(`${repoName} is not in factory.json.`);
   const number = Number(ref.split('#')[1]);
   const dir = resolve(root, '..', '.factory-worktrees', `${repoName}-${number}`);
-  ensureWorktree(resolve(root, repo.path), dir, stackOn ?? 'main');
+  try {
+    assertOwnGitFolder(resolve(root, repo.path));
+    ensureWorktree(resolve(root, repo.path), dir, stackOn ?? 'main');
+    assertTrusted(resolve(root, repo.path), dir, resolve(root, '..', '.factory-mirrors', `${repoName}.git`));
+  } catch (error) {
+    return stopped(error.message, resume ?? null);
+  }
 
   const prompt = resume
     ? `The user answers your question:\n\n${answer}\n\nGo on with the ticket.`

@@ -15,6 +15,10 @@ test('infrastructure is not part of the factory', () => {
   assert.ok(!config().repos.some((r) => r.name.includes('infrastructure')));
 });
 
+test('claude-kit is not part of the factory: the WSL token cannot write there', () => {
+  assert.ok(!config().repos.some((r) => r.name === 'claude-kit'));
+});
+
 test('the limits are the agreed ones', () => {
   assert.deepEqual(config().limits, { waitingFeatures: 4, tries: 3, drafts: 5, sessionMinutes: 120 });
 });

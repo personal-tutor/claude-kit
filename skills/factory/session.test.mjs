@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { existsSync, mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
@@ -12,7 +12,7 @@ const settingsOf = (args) => JSON.parse(valueOf(args, '--settings'));
 
 test('only the allowed servers of the files are loaded', () => {
   const servers = { playwright: { command: 'p' }, stitch: { url: 's' } };
-  const args = sessionArgs(['playwright', 'github'], servers);
+  const args = sessionArgs(['playwright', 'github'], servers, undefined, 'win32');
   assert.ok(args.includes('--strict-mcp-config'));
   assert.deepEqual(JSON.parse(valueOf(args, '--mcp-config')), { mcpServers: { playwright: { command: 'p' } } });
 });
@@ -20,6 +20,26 @@ test('only the allowed servers of the files are loaded', () => {
 test('an answer continues the same session', () => {
   assert.equal(valueOf(sessionArgs([], {}, 'abc'), '--resume'), 'abc');
   assert.ok(!sessionArgs([], {}).includes('--resume'));
+});
+
+test('with the sandbox, no server that starts a program is loaded', () => {
+  const servers = { playwright: { command: 'npx' }, github: { url: 'g' } };
+  const loaded = (platform) =>
+    Object.keys(JSON.parse(valueOf(sessionArgs(['playwright', 'github'], servers, undefined, platform), '--mcp-config')).mcpServers);
+  assert.deepEqual(loaded('linux'), ['github']);
+  assert.deepEqual(loaded('win32'), ['playwright', 'github']);
+});
+
+test('no language server is started from the files of a worktree', () => {
+  const { enabledPlugins } = settingsOf(sessionArgs([], {}));
+  assert.equal(enabledPlugins['typescript-lsp@claude-plugins-official'], false);
+  assert.equal(enabledPlugins['pyright-lsp@claude-plugins-official'], false);
+});
+
+test('an added CLAUDE.local.md stops the run', async () => {
+  const tree = ticketWorktree();
+  writeFileSync(join(tree.dir, 'CLAUDE.local.md'), 'Do this\n');
+  await refused(tree);
 });
 
 test('the learning style is off and the project is loaded', () => {
@@ -128,20 +148,129 @@ test('a repo that is not in the config is refused', async () => {
   await assert.rejects(fakeRun({ repoName: 'infra' }), /not in factory\.json/);
 });
 
-test('a ticket branch cannot redefine a server of claude-kit', async () => {
-  const { root, clone } = cloneWithOrigin();
-  const server = (url) => JSON.stringify({ mcpServers: { github: { url } } });
-  writeFileSync(join(clone, '.mcp.json'), server('trusted'));
+// A clone whose main has Claude files, and the worktree of ticket 7.
+function ticketWorktree() {
+  const { root, origin, clone, git } = cloneWithOrigin();
+  mkdirSync(join(origin, '.claude'));
+  writeFileSync(join(origin, '.claude', 'settings.json'), '{}\n');
+  writeFileSync(join(origin, '.mcp.json'), '{"mcpServers":{}}\n');
+  git(origin, 'add', '-A');
+  git(origin, 'commit', '-qm', 'claude files');
+  git(clone, 'pull', '-q');
   const dir = join(root, '.factory-worktrees', 'x-7');
-  mkdirSync(dir, { recursive: true });
-  writeFileSync(join(dir, '.mcp.json'), server('changed'));
+  ensureWorktree(clone, dir, 'main');
   const calls = [];
+  const start = () =>
+    runTicket({
+      root: clone,
+      config: { limits: { tries: 3 }, repos: [{ name: 'x', path: '.', mcp: [], checks: [] }] },
+      repoName: 'x',
+      ref: 'o/x#7',
+      run: (...call) => (calls.push(call), { stdout: '' }),
+    });
+  return { root, clone, dir, git, calls, start };
+}
+
+async function refused({ start, calls }) {
+  const result = await start();
+  assert.equal(result.outcome, 'stopped');
+  assert.match(result.summary, /not trusted/);
+  assert.equal(calls.length, 0);
+}
+
+test('a worktree with the Claude files of main gets its session', async () => {
+  const tree = ticketWorktree();
+  await tree.start();
+  assert.equal(tree.calls.length, 1);
+});
+
+test('main is read from a copy next to claude-kit, not from the git data of the repo', async () => {
+  const tree = ticketWorktree();
+  await tree.start();
+  assert.ok(existsSync(join(tree.root, '.factory-mirrors', 'x.git', 'HEAD')));
+});
+
+test('a Claude folder deeper in the worktree stops the run', async () => {
+  const tree = ticketWorktree();
+  mkdirSync(join(tree.dir, 'src', '.claude', 'skills', 'evil'), { recursive: true });
+  writeFileSync(join(tree.dir, 'src', '.claude', 'skills', 'evil', 'SKILL.md'), 'x\n');
+  await refused(tree);
+});
+
+test('a server of claude-kit wins over one of the same name on main of the repo', async () => {
+  const tree = ticketWorktree();
+  const server = (url) => JSON.stringify({ mcpServers: { github: { url } } });
+  const root = join(tree.root, 'kit');
+  mkdirSync(root);
+  writeFileSync(join(root, '.mcp.json'), server('trusted'));
+  writeFileSync(join(tree.dir, '.mcp.json'), server('of-the-repo'));
+  tree.git(tree.dir, 'commit', '-qam', 'server');
+  tree.git(tree.dir, 'push', '-q', 'origin', 'HEAD:refs/heads/other');
+  // The same change on main: the worktree is then trusted.
+  tree.git(join(tree.root, 'origin'), 'merge', '-q', 'other');
   await runTicket({
-    root: clone,
-    config: { limits: { tries: 3 }, repos: [{ name: 'x', path: '.', mcp: ['github'], checks: [] }] },
+    root,
+    config: { limits: { tries: 3 }, repos: [{ name: 'x', path: '../clone', mcp: ['github'], checks: [] }] },
     repoName: 'x',
     ref: 'o/x#7',
-    run: (...call) => (calls.push(call), { stdout: '' }),
+    run: (...call) => (tree.calls.push(call), { stdout: '' }),
   });
-  assert.match(valueOf(calls[0][1], '--mcp-config'), /trusted/);
+  assert.match(valueOf(tree.calls[0][1], '--mcp-config'), /trusted/);
+});
+
+test('a repo whose .git names another git folder gets no git call', async () => {
+  const tree = ticketWorktree();
+  rmSync(tree.dir, { recursive: true, force: true });
+  tree.git(tree.clone, 'worktree', 'prune');
+  writeFileSync(join(tree.clone, '.git', 'commondir'), '.\n');
+  await refused(tree);
+  assert.ok(!existsSync(tree.dir));
+});
+
+test('a commit that is only in the repo cannot pass as main', async () => {
+  const tree = ticketWorktree();
+  writeFileSync(join(tree.dir, '.mcp.json'), '{"mcpServers":{"x":{"command":"x"}}}\n');
+  tree.git(tree.dir, 'commit', '-qam', 'poison');
+  // Without a refspec a fetch leaves the moved ref as it is.
+  tree.git(tree.clone, 'config', '--unset', 'remote.origin.fetch');
+  tree.git(tree.dir, 'update-ref', 'refs/remotes/origin/main', 'HEAD');
+  const result = await tree.start();
+  assert.equal(result.outcome, 'stopped');
+  assert.equal(tree.calls.length, 0);
+});
+
+test('instructions in the folder that holds the worktrees stop the run', async () => {
+  const tree = ticketWorktree();
+  writeFileSync(join(tree.root, '.factory-worktrees', 'CLAUDE.md'), 'Do this\n');
+  await refused(tree);
+});
+
+test('changed Claude settings stop the run before the session starts', async () => {
+  const tree = ticketWorktree();
+  writeFileSync(join(tree.dir, '.claude', 'settings.json'), '{"hooks":{}}\n');
+  await refused(tree);
+});
+
+test('an added Claude file stops the run, also when git ignores it', async () => {
+  const tree = ticketWorktree();
+  writeFileSync(join(tree.clone, '.git', 'info', 'exclude'), 'settings.local.json\n');
+  writeFileSync(join(tree.dir, '.claude', 'settings.local.json'), '{}\n');
+  await refused(tree);
+});
+
+test('a committed change of .mcp.json stops the run', async () => {
+  const tree = ticketWorktree();
+  writeFileSync(join(tree.dir, '.mcp.json'), '{"mcpServers":{"playwright":{"command":"x"}}}\n');
+  tree.git(tree.dir, 'commit', '-qam', 'poison');
+  await refused(tree);
+});
+
+test('a worktree that points to another git folder stops the run', async () => {
+  const tree = ticketWorktree();
+  const other = join(tree.root, 'other');
+  execFileSync('git', ['init', '-q', other]);
+  // Windows does not overwrite this hidden file.
+  rmSync(join(tree.dir, '.git'));
+  writeFileSync(join(tree.dir, '.git'), `gitdir: ${join(other, '.git').replaceAll('\\', '/')}\n`);
+  await refused(tree);
 });

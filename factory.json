@@ -13,12 +13,6 @@
   "limits": { "waitingFeatures": 4, "tries": 3, "drafts": 5, "sessionMinutes": 120 },
   "repos": [
     {
-      "name": "claude-kit",
-      "path": ".",
-      "mcp": ["github", "context7"],
-      "checks": ["node --test \"scripts/review/**/*.test.mjs\" \"settings/*.test.mjs\" \"skills/**/*.test.mjs\""]
-    },
-    {
       "name": "personal-ai-tutor-backend",
       "path": "../personal-ai-tutor-backend",
       "mcp": ["github", "context7"],

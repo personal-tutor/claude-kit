@@ -1,0 +1,97 @@
+{
+  "env": {
+    "REVIEW_REPOS": "/srv/factory/personal-ai-tutor-backend/.git:/srv/factory/personal-ai-tutor-frontend/.git"
+  },
+  "sandbox": {
+    "enabled": true,
+    "failIfUnavailable": true,
+    "autoAllowBashIfSandboxed": true,
+    "allowUnsandboxedCommands": false,
+    "excludedCommands": [
+      "node /srv/factory/claude-kit/skills/factory/start.mjs ticket *"
+    ],
+    "filesystem": {
+      "allowManagedReadPathsOnly": true,
+      "allowWrite": [
+        "/srv/factory/.pnpm-store",
+        "/srv/factory/.pnpm-cache",
+        "/srv/factory/.pnpm-state",
+        "/srv/factory/.factory-worktrees",
+        "/srv/factory/personal-ai-tutor-backend/.git",
+        "/srv/factory/personal-ai-tutor-frontend/.git"
+      ],
+      "denyWrite": [
+        "/srv/factory/.factory-mirrors",
+        "/srv/factory/claude-kit/skills",
+        "/srv/factory/claude-kit/scripts",
+        "/srv/factory/claude-kit/hooks",
+        "/srv/factory/claude-kit/settings",
+        "/srv/factory/claude-kit/.claude",
+        "/srv/factory/claude-kit/.git",
+        "/srv/factory/personal-ai-tutor-backend/.git/hooks",
+        "/srv/factory/personal-ai-tutor-backend/.git/claude-review",
+        "/srv/factory/personal-ai-tutor-frontend/.git/hooks",
+        "/srv/factory/personal-ai-tutor-frontend/.git/claude-review",
+        "/srv/factory/claude-kit/factory.json",
+        "/srv/factory/claude-kit/.mcp.json",
+        "/srv/factory/claude-kit/CLAUDE.md",
+        "/srv/factory/claude-kit/CLAUDE.local.md",
+        "/srv/factory/claude-kit/docs/review-rules.md",
+        "/srv/factory/personal-ai-tutor-backend/.git/config",
+        "/srv/factory/personal-ai-tutor-backend/.git/commondir",
+        "/srv/factory/personal-ai-tutor-frontend/.git/config",
+        "/srv/factory/personal-ai-tutor-frontend/.git/commondir"
+      ]
+    },
+    "network": {
+      "strictAllowlist": true,
+      "allowManagedDomainsOnly": true,
+      "allowedDomains": [
+        "github.com",
+        "api.github.com",
+        "registry.npmjs.org"
+      ]
+    }
+  },
+  "permissions": {
+    "deny": [
+      "Read(~/.claude/.credentials.json)",
+      "Read(~/.factory-env)",
+      "Read(~/.ssh/**)",
+      "Edit(~/**)",
+      "Edit(//srv/factory/.factory-mirrors/**)",
+      "Edit(//srv/factory/claude-kit/skills/**)",
+      "Edit(//srv/factory/claude-kit/scripts/**)",
+      "Edit(//srv/factory/claude-kit/hooks/**)",
+      "Edit(//srv/factory/claude-kit/settings/**)",
+      "Edit(//srv/factory/claude-kit/.claude/**)",
+      "Edit(//srv/factory/claude-kit/.git/**)",
+      "Edit(//srv/factory/personal-ai-tutor-backend/.git/hooks/**)",
+      "Edit(//srv/factory/personal-ai-tutor-backend/.git/claude-review/**)",
+      "Edit(//srv/factory/personal-ai-tutor-frontend/.git/hooks/**)",
+      "Edit(//srv/factory/personal-ai-tutor-frontend/.git/claude-review/**)",
+      "Edit(//srv/factory/claude-kit/factory.json)",
+      "Edit(//srv/factory/claude-kit/.mcp.json)",
+      "Edit(//srv/factory/claude-kit/CLAUDE.md)",
+      "Edit(//srv/factory/claude-kit/CLAUDE.local.md)",
+      "Edit(//srv/factory/claude-kit/docs/review-rules.md)",
+      "Edit(//srv/factory/personal-ai-tutor-backend/.git/config)",
+      "Edit(//srv/factory/personal-ai-tutor-backend/.git/commondir)",
+      "Edit(//srv/factory/personal-ai-tutor-frontend/.git/config)",
+      "Edit(//srv/factory/personal-ai-tutor-frontend/.git/commondir)",
+      "Edit(//srv/factory/CLAUDE.md)",
+      "Edit(//srv/factory/CLAUDE.local.md)",
+      "Edit(//srv/factory/.claude/**)",
+      "Edit(//srv/factory/.mcp.json)",
+      "Edit(//srv/factory/personal-ai-tutor-backend/.claude/**)",
+      "Edit(//srv/factory/personal-ai-tutor-backend/.mcp.json)",
+      "Edit(//srv/factory/personal-ai-tutor-backend/lefthook.yml)",
+      "Edit(//srv/factory/personal-ai-tutor-backend/lefthook-local.yml)",
+      "Edit(//srv/factory/personal-ai-tutor-frontend/.claude/**)",
+      "Edit(//srv/factory/personal-ai-tutor-frontend/.mcp.json)",
+      "Edit(//srv/factory/personal-ai-tutor-frontend/lefthook.yml)",
+      "Edit(//srv/factory/personal-ai-tutor-frontend/lefthook-local.yml)"
+    ],
+    "disableBypassPermissionsMode": "disable"
+  }
+}
