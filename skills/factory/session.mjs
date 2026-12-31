@@ -21,16 +21,6 @@ const SCHEMA = {
   required: ['outcome', 'pr', 'summary', 'decisions', 'howToCheck', 'question'],
 };
 
-// A ticket only reads the design. These tools of the Figma server write, from
-// https://developers.figma.com/docs/figma-mcp-server/tools-and-prompts/ (2026-12-31).
-const FIGMA_WRITES = [
-  'add_code_connect_map', 'create_branch', 'create_generative_plugin', 'create_new_file', 'create_shader',
-  'generate_diagram', 'generate_figma_design', 'generate_image', 'generate_vector_illustration', 'html_to_figma',
-  'save_file_version', 'send_code_connect_mappings', 'send_code_to_figma', 'send_feedback',
-  'set_comment_resolved_state', 'update_generative_plugin', 'update_shader', 'upload_assets', 'use_figma',
-  'weave_cancel_tool_run', 'weave_run_model', 'weave_run_tool', 'weave_upload_asset',
-];
-
 // "servers" come from .mcp.json files. Nothing else is loaded: no server of a
 // plugin, of the user settings or of claude.ai.
 export function sessionArgs(allowedMcp, servers, resume, platform = process.platform) {
@@ -46,6 +36,14 @@ export function sessionArgs(allowedMcp, servers, resume, platform = process.plat
       'typescript-lsp@claude-plugins-official': false,
       'pyright-lsp@claude-plugins-official': false,
     },
+    hooks: {
+      PreToolUse: [
+        {
+          matcher: 'mcp__figma__.*',
+          hooks: [{ type: 'command', command: `node "${join(import.meta.dirname, 'figma-guard.mjs')}"` }],
+        },
+      ],
+    },
   };
   return [
     '-p',
@@ -54,8 +52,8 @@ export function sessionArgs(allowedMcp, servers, resume, platform = process.plat
     '--permission-mode', 'auto',
     '--permission-prompts', 'none',
     '--settings', JSON.stringify(settings),
-    // Artifacts can publish pages outside GitHub.
-    '--disallowedTools', ['mcp__claude-artifacts', ...FIGMA_WRITES.map((tool) => `mcp__figma__${tool}`)].join(','),
+    // It can publish pages outside GitHub.
+    '--disallowedTools', 'mcp__claude-artifacts',
     '--strict-mcp-config',
     '--mcp-config', JSON.stringify({ mcpServers }),
     ...(resume ? ['--resume', resume] : []),

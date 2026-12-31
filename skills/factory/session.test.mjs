@@ -42,14 +42,10 @@ test('an added CLAUDE.local.md stops the run', async () => {
   await refused(tree);
 });
 
-test('a ticket session can read the design in Figma but not change it', () => {
-  const denied = valueOf(sessionArgs(['figma'], {}), '--disallowedTools').split(',');
-  for (const tool of ['use_figma', 'create_new_file', 'upload_assets', 'send_code_to_figma', 'generate_figma_design']) {
-    assert.ok(denied.includes(`mcp__figma__${tool}`), tool);
-  }
-  for (const tool of ['get_design_context', 'get_screenshot', 'get_variable_defs', 'get_metadata']) {
-    assert.ok(!denied.includes(`mcp__figma__${tool}`), tool);
-  }
+test('every Figma tool of a ticket session goes through the guard', () => {
+  const [hook] = settingsOf(sessionArgs(['figma'], {})).hooks.PreToolUse;
+  assert.equal(hook.matcher, 'mcp__figma__.*');
+  assert.match(hook.hooks[0].command, /^node ".*figma-guard\.mjs"$/);
 });
 
 test('the learning style is off and the project is loaded', () => {
@@ -58,7 +54,7 @@ test('the learning style is off and the project is loaded', () => {
   assert.ok(!args.includes('--bare') && !args.includes('--setting-sources'));
   assert.equal(settingsOf(args).disableClaudeAiConnectors, true);
   assert.ok(!args.includes('--no-session-persistence'));
-  assert.ok(valueOf(args, '--disallowedTools').split(',').includes('mcp__claude-artifacts'));
+  assert.equal(valueOf(args, '--disallowedTools'), 'mcp__claude-artifacts');
   assert.equal(valueOf(args, '--permission-mode'), 'auto');
   assert.equal(valueOf(args, '--permission-prompts'), 'none');
 });
