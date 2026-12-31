@@ -204,6 +204,15 @@ test('a Claude folder deeper in the worktree stops the run', async () => {
   await refused(tree);
 });
 
+test('a Claude folder of an installed Python package does not stop the run', async () => {
+  const tree = ticketWorktree();
+  const skill = join(tree.dir, 'ai-service', '.venv', 'lib', 'some_package', '.claude', 'skills', 'x');
+  mkdirSync(skill, { recursive: true });
+  writeFileSync(join(skill, 'SKILL.md'), 'x\n');
+  await tree.start();
+  assert.equal(tree.calls.length, 1);
+});
+
 test('a server of claude-kit wins over one of the same name on main of the repo', async () => {
   const tree = ticketWorktree();
   const server = (url) => JSON.stringify({ mcpServers: { github: { url } } });

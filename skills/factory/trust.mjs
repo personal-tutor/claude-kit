@@ -10,7 +10,7 @@ import { join, resolve } from 'node:path';
 // the GitHub MCP server with the token, and the Edit tool.
 const isClaudeFile = (path) => path === '.mcp.json' || /(^|\/)(\.claude(\/|$)|CLAUDE\.local\.md$)/.test(path);
 // Installed packages can bring such files, and a session does not work in them.
-const SKIPPED = new Set(['.git', 'node_modules']);
+const SKIPPED = new Set(['.git', 'node_modules', '.venv']);
 
 const git = (dir, ...args) =>
   execFileSync('git', ['-C', dir, '-c', 'core.hooksPath=/dev/null', '-c', 'core.fsmonitor=false', ...args], {
