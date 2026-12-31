@@ -91,7 +91,7 @@ Attempts made before `regenerated_at` belong to the old question. They stay in t
 
 ## Exercise types
 
-The common fields serve repetition, "Today" and "My mistakes", so a new type does not change them. What depends on the type is in `payload`. Step A has one type, `recall`, with `answer`, `hint` and optional `options` (each with `text` and `is_correct`).
+The common fields serve repetition, "Today" and "My mistakes", so a new type does not change them. What depends on the type is in `payload`. Step A has one type, `recall`, with `answer`, `hint` and optional `options` (each with `id`, `text` and `is_correct`). An option keeps its ID when it is edited; a new option, also from a regeneration, gets a new ID.
 
 In step A exactly one option is correct. A later version **must** add questions with several correct options (issue [#81](https://github.com/personal-tutor/personal-ai-tutor-backend/issues/81)).
 
