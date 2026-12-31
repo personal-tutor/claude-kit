@@ -1,6 +1,6 @@
 # Learning core: GraphQL API
 
-**Status:** agreed 2026-12-27. Field lists of the types are written with the code.
+**Status:** agreed 2026-12-27. This doc lists the fields of the subtopic, exercise, chat, progress and usage types; the other field lists are written with the code.
 **Extends:** [user flows](learning-core-design.md).
 
 ## Operations
@@ -63,6 +63,7 @@ type AttemptResult {
   isCorrect: Boolean!
   nextDueAt: DateTime!
   isMistakeOpen: Boolean!
+  version: Int!
 }
 
 type Mutation {
@@ -74,7 +75,7 @@ type Mutation {
 - The hint, the correct answer and the explanation come with the exercise, so a quiz reacts at once.
 - The server decides `is_correct`, the quiz rating, the FSRS log and the time. The client only says what the user did.
 - Nest.js supports `@oneOf` in code-first: `@InputType({ isOneOf: true })`.
-- `Exercise.version` grows with each edit and regeneration. `submitAttempt` sends the version that was shown: an old one, for example from a tab opened before a change, is refused and nothing is saved. An option ID that the exercise does not have is refused too.
+- `Exercise.version` grows with each edit, regeneration and saved attempt, so a retry or a second tab cannot save one showing twice. `submitAttempt` sends the version that was shown: an old one, for example from a tab opened before a change, is refused and nothing is saved. An option ID that the exercise does not have is refused too.
 - A client that edits an exercise while it is shown keeps the answer and sends it with the new version that `updateExercise` returns. If the edit changed the options, it drops the answer and shows the exercise again.
 - `regenerateExercise` and `deleteExercise` take the `version` too, and an old one is refused. `regenerateExercise` waits for the model and returns the new exercise, as the chat does, so no running state is stored. The version is checked again when the result is saved: if the exercise changed during the run, for example by a second regeneration, the result is dropped and the call is refused. The client turns the button off while it waits.
 - `updateExercise` takes the `version` that the client read (an old one is refused, as in `updatePlan`) and the whole option list: an existing option with its ID, a new one without. An unknown ID is refused.

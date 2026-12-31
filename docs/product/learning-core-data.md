@@ -73,7 +73,7 @@ erDiagram
         datetime mistake_opened_at "empty if no mistake"
         datetime mistake_closed_at "empty while the mistake is open"
         datetime regenerated_at "empty if never regenerated"
-        int version "grows with each edit and regeneration"
+        int version "grows with each edit, regeneration and attempt"
         datetime created_at
         datetime updated_at
     }

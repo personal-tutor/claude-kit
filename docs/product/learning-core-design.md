@@ -25,7 +25,7 @@ A simple chat on the subtopic screen answers questions about its material. An an
 - Quiz answers are graded by the app. On a flashcard the user chooses: don't know, hard, or know.
 - The hint, the explanation and the documentation link are generated together with the question, so repetition needs no AI.
 - From any exercise the user can edit, delete or regenerate it, and **save** it to find it later and discuss it with the AI.
-- **Edit** changes the question, answer, hint, explanation or options and keeps the schedule and the history. Options are either empty (a card only) or have exactly one correct one; other edits are refused. An edit that removes all options is refused while a mistake is open, because a card has no quiz to close it with.
+- **Edit** changes the question, answer, hint, explanation or options and keeps the schedule and the history. Options are either empty (a card only) or at least two with exactly one correct one; other edits are refused. An edit that removes all options is refused while a mistake is open, because a card has no quiz to close it with.
 - **Regenerate** makes a new question: the schedule starts again, an open mistake is closed and the history stays. If it fails, the old exercise stays.
 
 ## Mistakes
