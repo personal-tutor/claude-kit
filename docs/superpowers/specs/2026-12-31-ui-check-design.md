@@ -42,7 +42,8 @@ Frontend:
 - `pnpm test:e2e`. Screenshots go to `test-results/`, which git ignores.
 - Vitest, ESLint and TypeScript settings so that `e2e/` is checked by the right tool.
 - `CODE_CONVENTIONS.md`: a change of a screen has an e2e test, and the author looks at its screenshots and compares them with the Figma screen, when the ticket has one.
-- `CLAUDE.md`: `pnpm test:e2e` is in the list of checks, so your sessions run it too, not only the factory.
+- `CLAUDE.md`: `pnpm test:e2e` is in the list of checks, so the user's own sessions run it too, not only the factory.
+- `README.md`: the new command, and how to install the browser on Windows.
 
 claude-kit, after the frontend change is merged:
 
@@ -58,7 +59,7 @@ The user, outside the sandbox, from the home folder. A command in the sandbox ca
 
 Run the second command again when the version changes. In WSL, never run Playwright by hand from a worktree.
 
-A factory run on Windows has no sandbox (stage 0): all its checks already run the code of the worktree there, and `pnpm test:e2e` is one more. This is accepted while the user starts such a run and stays near. It needs the browser on Windows too: `npx -y playwright@<version> install --only-shell chromium` from the home folder.
+On Windows there is no sandbox. The user's sessions and a factory run (stage 0) already run the code of the worktree there in all checks, and `pnpm test:e2e` is one more. This is accepted. All of them need the browser on Windows: `npx -y playwright@<version> install --only-shell chromium` from the home folder. The frontend `README.md` has this step.
 
 `session.mjs`, the managed settings and the list of domains do not change.
 
