@@ -222,9 +222,16 @@ test('a repo whose .git names another git folder gets no git call', async () => 
   const tree = ticketWorktree();
   rmSync(tree.dir, { recursive: true, force: true });
   tree.git(tree.clone, 'worktree', 'prune');
-  writeFileSync(join(tree.clone, '.git', 'commondir'), '.\n');
+  writeFileSync(join(tree.clone, '.git', 'commondir'), '../../other/.git\n');
   await refused(tree);
   assert.ok(!existsSync(tree.dir));
+});
+
+test('a .git/commondir that names .git itself is the normal state in WSL', async () => {
+  const tree = ticketWorktree();
+  writeFileSync(join(tree.clone, '.git', 'commondir'), '.\n');
+  await tree.start();
+  assert.equal(tree.calls.length, 1);
 });
 
 test('a commit that is only in the repo cannot pass as main', async () => {

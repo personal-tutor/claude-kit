@@ -1,7 +1,7 @@
 // A session and the push hook start outside the sandbox, and code in the sandbox
 // can write in a worktree. So the worktree is checked before a session reads it.
 import { execFileSync } from 'node:child_process';
-import { existsSync, lstatSync, readdirSync, realpathSync } from 'node:fs';
+import { existsSync, lstatSync, readdirSync, readFileSync, realpathSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 
 // What Claude Code runs or obeys: in the folder where it starts and, for skills, deeper.
@@ -37,9 +37,11 @@ function claudeFilesOnDisk(dir, folder = '') {
 }
 
 // ".git/commondir" makes git read its config, which can start programs, from
-// another folder. So this is checked before any git command in the repo.
+// another folder. So this is checked before any git command in the repo. In WSL
+// the file holds ".": it must exist so that the sandbox can protect it.
 export function assertOwnGitFolder(repo) {
-  if (existsSync(join(repo, '.git', 'commondir'))) {
+  const file = join(repo, '.git', 'commondir');
+  if (existsSync(file) && readFileSync(file, 'utf8').trim() !== '.') {
     throw new Error('The repo is not trusted: .git/commondir names another git folder.');
   }
 }
