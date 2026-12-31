@@ -20,6 +20,8 @@ erDiagram
         uuid id
         string name
         string status "generating, draft, approved, archived"
+        string generation_step "empty when nothing runs"
+        string generation_error "empty when nothing failed"
     }
     SOURCE {
         uuid id
