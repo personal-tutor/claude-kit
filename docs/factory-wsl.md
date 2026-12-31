@@ -78,6 +78,7 @@ Code that tests run can read this token. That is why it has few rights.
     sudo chown "$USER": /srv/factory
     cd /srv/factory
     mkdir .factory-worktrees .factory-mirrors .pnpm-store .pnpm-cache .pnpm-state
+    chmod 700 .pnpm-state
     git clone https://github.com/personal-tutor/claude-kit
     git clone https://github.com/personal-tutor/personal-ai-tutor-backend
     git clone https://github.com/personal-tutor/personal-ai-tutor-frontend
@@ -86,6 +87,8 @@ Code that tests run can read this token. That is why it has few rights.
     sudo cp claude-kit/settings/wsl/managed-settings.json /etc/claude-code/
 
 `.git/commondir` with `.` means "this folder". The sandbox protects the file, and git fails when a protected file is missing.
+
+A `SessionStart` hook in the settings sets `XDG_RUNTIME_DIR` to `.pnpm-state` for Bash commands: pnpm puts its lock file there, and `/run/user` is read only in the sandbox. It is not in `env`, which also reaches hooks and MCP servers outside the sandbox. pnpm ignores a folder that the group can write to, so the guide runs `chmod 700`. An older install needs `chmod 700 /srv/factory/.pnpm-state` once.
 
 The factory lives outside the home folder, because the settings forbid the Edit tool to change anything in it.
 

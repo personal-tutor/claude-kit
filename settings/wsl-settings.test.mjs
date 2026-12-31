@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { test } from 'node:test';
 
-const { sandbox, permissions, env } = JSON.parse(
+const { sandbox, permissions, env, hooks } = JSON.parse(
   readFileSync(join(import.meta.dirname, 'wsl', 'managed-settings.json'), 'utf8'),
 );
 // Outside the home folder, so one rule can protect all of it.
@@ -77,4 +77,16 @@ test('the Read tool cannot open the sign-in files and the token', () => {
   for (const path of ['~/.claude/.credentials.json', '~/.factory-env', '~/.ssh/**']) {
     assert.ok(permissions.deny.includes(`Read(${path})`), path);
   }
+});
+
+test('pnpm can create its lock file in the sandbox', () => {
+  // pnpm puts the lock in XDG_RUNTIME_DIR, and /run/user/<id> is read only there.
+  const [{ hooks: [hook] }] = hooks.SessionStart;
+  assert.equal(hook.command, `echo 'export XDG_RUNTIME_DIR=${base}/.pnpm-state' >> "$CLAUDE_ENV_FILE"`);
+  assert.ok(sandbox.filesystem.allowWrite.includes(`${base}/.pnpm-state`));
+});
+
+test('a process outside the sandbox does not look for files in a folder that the sandbox can write', () => {
+  // "env" reaches hooks and MCP servers too, the file of the hook only Bash commands.
+  assert.equal(env.XDG_RUNTIME_DIR, undefined);
 });
