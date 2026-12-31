@@ -27,6 +27,19 @@
 - **Pagination:** lists that grow use cursor connections with `totalCount`. Without `first` a page has 20 items, a query with `first` above 100 is refused, and `last` is not supported.
 - **Query limits:** a query above the depth or complexity limit is refused.
 
+## Subtopic, exercises and chat
+
+- `Subtopic` has `summary` (Markdown, empty until generated, diagrams are Mermaid code blocks), `sources`, `exercises` (a plain list), `messages` (a cursor connection, newest first) and `generation` (the current step and an error code: generation failed or monthly limit reached).
+- `Exercise` has the question, answer, hint, explanation, `docUrl`, `options` (ID, text, `isCorrect`; empty for a card only), `shownAs` (`QUIZ` or `CARD`, the server decides, see [the rule](learning-core-data.md#how-a-recall-exercise-is-shown)) and `isSaved`.
+- `Message` has the role, content (Markdown), source URL and `isFromModelKnowledge`. Messages are saved, so the chat is the same after a reload.
+- `askQuestion(subtopicId, text, exerciseId)`: the text has 1 to 2000 characters, `exerciseId` is optional.
+- `today` returns at most 10 exercises and the next subtopic with its topic. The next subtopic is empty when there is none.
+
+## Progress and spend
+
+- `progress` returns the last 7 days, oldest first, each with the date (`YYYY-MM-DD`) and the number of exercises, and three lists of topics: learned, fading and gap. Archived topics are not included.
+- `usage` returns `spentUsd`, `limitUsd` and `isLimitReached`.
+
 ## Submitting an answer
 
 ```graphql
@@ -58,4 +71,5 @@ type Mutation {
 - The mutation is called once, when the showing of an exercise is finished. A quiz sends the **first** choice.
 - The hint, the correct answer and the explanation come with the exercise, so a quiz reacts at once.
 - The server decides `is_correct`, the quiz rating, the FSRS log and the time. The client only says what the user did.
-- Check before the code: Nest.js support for `@oneOf`.
+- Nest.js supports `@oneOf` in code-first: `@InputType({ isOneOf: true })`.
+- A quiz has one correct option in step A. `selectedOptionIds` is a list, because [questions with several correct options](https://github.com/personal-tutor/personal-ai-tutor-backend/issues/81) come later.

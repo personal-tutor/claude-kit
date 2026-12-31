@@ -51,6 +51,7 @@ erDiagram
         uuid id
         string role "user, assistant"
         text content
+        string source_url "empty when the answer is from the model's own knowledge"
     }
     EXERCISE {
         uuid id
@@ -83,6 +84,8 @@ erDiagram
 ## Exercise types
 
 The common fields serve repetition, "Today" and "My mistakes", so a new type does not change them. What depends on the type is in `payload`. Step A has one type, `recall`, with `answer`, `hint` and optional `options` (each with `text` and `is_correct`).
+
+In step A exactly one option is correct. A later version **must** add questions with several correct options (issue [#81](https://github.com/personal-tutor/personal-ai-tutor-backend/issues/81)).
 
 ## How a `recall` exercise is shown
 
