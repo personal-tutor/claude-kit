@@ -40,7 +40,7 @@ export function sessionArgs(allowedMcp, servers, resume, platform = process.plat
       PreToolUse: [
         {
           matcher: 'mcp__figma__.*',
-          hooks: [{ type: 'command', command: `node "${join(import.meta.dirname, 'figma-guard.mjs')}"` }],
+          hooks: [{ type: 'command', command: `node "${join(import.meta.dirname, 'figma-guard.mjs')}" || exit 2` }],
         },
       ],
     },
