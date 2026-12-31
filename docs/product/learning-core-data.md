@@ -59,7 +59,7 @@ erDiagram
         uuid source_id "empty for model knowledge"
         text source_fragment "empty for model knowledge"
         boolean is_from_model_knowledge
-        uuid exercise_id "empty when no exercise is discussed"
+        uuid exercise_id "empty when no exercise is discussed or it was deleted"
     }
     EXERCISE {
         uuid id
