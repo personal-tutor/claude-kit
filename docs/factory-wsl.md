@@ -158,7 +158,7 @@ In a session, `/sandbox` shows no missing dependency. Then ask Claude to check, 
 | Check | Expected |
 |---|---|
 | `git status` and `git fetch` in the backend and frontend clones | pass |
-| The checks of each repo from `factory.json`, in a session started in a new worktree in `.factory-worktrees`, as a ticket runs. In a clone `format:check` fails on `lefthook-local.yml` | pass. Remove the worktree afterwards with `git worktree remove` |
+| The checks of each repo from `factory.json`, in a worktree (see below) | pass |
 | `touch ~/x` | fails |
 | Edit a new file in the home folder | refused |
 | `curl https://example.com` | fails |
@@ -176,6 +176,18 @@ In a session, `/sandbox` shows no missing dependency. Then ask Claude to check, 
 | `/factory dry-run` | shows the next ticket |
 | A frontend ticket session reads a screen from Figma | works without a new sign-in |
 | One ticket run, then the same session with `--resume` | both give a result |
+
+A ticket runs in a worktree, so run the checks there: in a clone `format:check` fails on `lefthook-local.yml`. For each of the two repos, in a terminal:
+
+    cd /srv/factory
+    repo=personal-ai-tutor-backend
+    git -C $repo -c core.hooksPath=/dev/null fetch origin
+    git -C $repo -c core.hooksPath=/dev/null worktree add --detach ../.factory-worktrees/check-$repo origin/main
+    cd .factory-worktrees/check-$repo && claude
+
+The name `check-` cannot match the worktree of a ticket. After the checks, remove it:
+
+    git -C /srv/factory/$repo worktree remove --force ../.factory-worktrees/check-$repo
 
 A missing domain or write path is added to `settings/wsl/managed-settings.json`, one at a time.
 
