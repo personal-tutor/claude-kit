@@ -22,7 +22,7 @@ erDiagram
         string status "generating, draft, approved, archived"
         string generation_step "empty when nothing runs"
         string generation_error "empty when nothing failed"
-        int plan_version "grows with each change of the plan"
+        int plan_version "grows with each change of the plan or its sources"
     }
     SOURCE {
         uuid id
