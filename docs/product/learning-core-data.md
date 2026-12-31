@@ -22,6 +22,7 @@ erDiagram
         string status "generating, draft, approved, archived"
         string generation_step "empty when nothing runs"
         string generation_error "empty when nothing failed"
+        datetime generation_started_at "empty when nothing runs"
         int plan_version "grows with each change of the plan or its sources"
     }
     SOURCE {
