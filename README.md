@@ -15,7 +15,7 @@ Shared Claude Code skills and MCP config.
 
 ## AI review of pull requests
 
-Claude (model `opus`, effort `high`) reviews every pull request and writes one summary comment and inline comments. The check is red when there is a `high` finding. It does not block the merge yet.
+Claude (model `opus`, effort `high`) reviews every pull request and writes one summary comment and inline comments. The check is red when there is a `high` finding. To block the merge until it passes, import `github/rulesets/claude-review.json` in the repo (Settings, Rules, Rulesets). Set its enforcement status to Disabled to turn it off. The review is skipped for drafts, forks and Dependabot, and a skipped check counts as passed. A pull request runs its own workflow files, so check a change in `.github/workflows/` by hand.
 
 - `.github/workflows/claude-review.yml`: the shared workflow. Each repo calls it from `.github/workflows/review.yml`.
 - `docs/review-rules.md`: what the review looks for.

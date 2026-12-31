@@ -77,3 +77,10 @@ test('a high finding turns the check red after the comments are posted', () => {
   const gate = workflow.indexOf('review/gate.mjs');
   assert.ok(gate > workflow.indexOf('review/post.mjs'));
 });
+
+test('the ruleset requires both review jobs', () => {
+  const { rules } = JSON.parse(read('github/rulesets/claude-review.json'));
+  const required = rules[0].parameters.required_status_checks.map((check) => check.context);
+  // A failed "Review" skips "Comment", and a skipped job counts as passed.
+  assert.deepEqual(required, ['review / Review', 'review / Comment']);
+});

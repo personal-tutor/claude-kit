@@ -22,6 +22,7 @@
 - **Editing a plan:** `updatePlan` also works on an approved topic. A new subtopic is saved as not started.
 - **Generation on demand:** `generateSubtopic` generates a subtopic that is ahead of the queue. It is refused when the monthly limit is reached.
 - **Chat:** step A returns the whole answer at once. Streaming comes later.
+- **Pagination:** lists that grow use cursor connections with `totalCount`.
 
 ## Submitting an answer
 
