@@ -88,6 +88,13 @@ Code that tests run can read this token. That is why it has few rights.
 
 `.git/commondir` with `.` means "this folder". The sandbox protects the file, and git fails when a protected file is missing.
 
+In the start folder of a session the sandbox puts `/dev/null` in place of some names, and `git status` shows them as new files. Hide them in each clone (also in an older install):
+
+    cd /srv/factory
+    for repo in personal-ai-tutor-backend personal-ai-tutor-frontend; do
+      printf '/%s\n' .bash_profile .bashrc .gitconfig .gitmodules .idea .profile .ripgreprc .vscode .zprofile .zshrc .claude/agents .claude/commands .claude/hooks .claude/launch.json .claude/loop.md .claude/output-styles .claude/routines .claude/scheduled_tasks.json .claude/skills .claude/workflows >> $repo/.git/info/exclude
+    done
+
 A `SessionStart` hook in the settings sets `XDG_RUNTIME_DIR` to `.pnpm-state` for Bash commands: pnpm puts its lock file there, and `/run/user` is read only in the sandbox. It is not in `env`, which also reaches hooks and MCP servers outside the sandbox. pnpm ignores a folder that the group can write to, so the guide runs `chmod 700`. An older install needs `chmod 700 /srv/factory/.pnpm-state` once.
 
 The factory lives outside the home folder, because the settings forbid the Edit tool to change anything in it.
