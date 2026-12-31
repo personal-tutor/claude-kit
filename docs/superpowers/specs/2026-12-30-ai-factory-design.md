@@ -101,10 +101,19 @@ The factory is part of the `dev-kit` plugin. Everything about one project (repos
 - CI and review run on pull requests with any base branch.
 - The GitHub MCP tools do not read issue dependencies.
 
+## Stage 1 results (2026-12-31)
+
+- WSL2 with the sandbox is set up as in [factory-wsl.md](../../factory-wsl.md), and its checks pass: the push hook and the deny rules work there.
+- A backend ticket (#75, PR #76) went from the board to a pull request. Its session stopped with a question and went on with `--resume`.
+- A frontend ticket (#24, PR #40) did the same and read its screen from Figma.
+- Remote Control from the phone works.
+- Gap: a ticket session in WSL cannot see the screens that it builds. It gets no Playwright MCP, because that server runs outside the sandbox. The user checks layout, focus and keyboard by hand.
+- Not done yet: a full unattended run.
+
 ## Still to do
 
 - Stage 0: a CI review that fails on `high` needs a new review tag and an update in each repo.
-- Stage 1: check that the push hook and deny rules work the same in WSL2.
+- UI checks in WSL, inside the sandbox.
 - The user checks that Secret Protection and Push protection are on in all 5 repos.
 
 ## Related
