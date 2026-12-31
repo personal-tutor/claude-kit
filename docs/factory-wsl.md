@@ -177,17 +177,7 @@ In a session, `/sandbox` shows no missing dependency. Then ask Claude to check, 
 | A frontend ticket session reads a screen from Figma | works without a new sign-in |
 | One ticket run, then the same session with `--resume` | both give a result |
 
-A ticket runs in a worktree, so run the checks there: in a clone `format:check` fails on `lefthook-local.yml`. For each of the two repos, in a terminal:
-
-    cd /srv/factory
-    repo=personal-ai-tutor-backend
-    git -C $repo -c core.hooksPath=/dev/null fetch origin
-    git -C $repo -c core.hooksPath=/dev/null worktree add --detach ../.factory-worktrees/check-$repo origin/main
-    cd .factory-worktrees/check-$repo && claude
-
-The name `check-` cannot match the worktree of a ticket. After the checks, remove it:
-
-    git -C /srv/factory/$repo worktree remove --force ../.factory-worktrees/check-$repo
+A ticket runs in a worktree, so run the checks there: in a clone `format:check` fails on `lefthook-local.yml`. Ask the session to do this for the backend and for the frontend: add the worktree `.factory-worktrees/check-<repo>` from `origin/main`, run the checks inside it and remove it. The name `check-` cannot match the worktree of a ticket. Do not start `claude` in a worktree by hand: a ticket session starts there only after a trust check (`trust.mjs`).
 
 A missing domain or write path is added to `settings/wsl/managed-settings.json`, one at a time.
 
