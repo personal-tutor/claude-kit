@@ -1,7 +1,11 @@
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
+import { mkdtempSync, readFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
+
+import { bash } from '../skills/factory/bash.test-helper.mjs';
 
 const { sandbox, permissions, env, hooks } = JSON.parse(
   readFileSync(join(import.meta.dirname, 'wsl', 'managed-settings.json'), 'utf8'),
@@ -49,11 +53,12 @@ test('the Edit tool cannot add instructions above the clones or change the setti
   for (const path of paths) assert.ok(permissions.deny.includes(edit(path)), path);
 });
 
-test('a command can write only to pnpm folders, worktrees and git folders', () => {
+test('a command can write only to package folders, worktrees and git folders', () => {
   assert.deepEqual(sandbox.filesystem.allowWrite, [
     `${base}/.pnpm-store`,
     `${base}/.pnpm-cache`,
     `${base}/.pnpm-state`,
+    `${base}/.uv-cache`,
     `${base}/.factory-worktrees`,
     ...repos.map((repo) => `${repo}/.git`),
   ]);
@@ -89,4 +94,30 @@ test('pnpm can create its lock file in the sandbox', () => {
 test('a process outside the sandbox does not look for files in a folder that the sandbox can write', () => {
   // "env" reaches hooks and MCP servers too, the file of the hook only Bash commands.
   assert.equal(env.XDG_RUNTIME_DIR, undefined);
+});
+
+test('the network has the hosts of GitHub, npm and the Python index only', () => {
+  assert.deepEqual(sandbox.network.allowedDomains, [
+    'github.com',
+    'api.github.com',
+    'registry.npmjs.org',
+    'pypi.org',
+    'files.pythonhosted.org',
+  ]);
+});
+
+test('uv in a Bash command has a writable cache and only the Python of the system', () => {
+  const file = join(mkdtempSync(join(tmpdir(), 'env-')), 'env').replaceAll('\\', '/');
+  const commands = hooks.SessionStart.flatMap((entry) => entry.hooks.map((hook) => hook.command));
+  const script = [...commands, '. "$CLAUDE_ENV_FILE"', 'env'].join('\n');
+  const out = execFileSync(bash, ['-c', script], { encoding: 'utf8', env: { ...process.env, CLAUDE_ENV_FILE: file } });
+  const lines = out.split(/\r?\n/);
+  for (const line of [`UV_CACHE_DIR=${base}/.uv-cache`, 'UV_PYTHON_DOWNLOADS=never', 'UV_PYTHON_PREFERENCE=only-system']) {
+    assert.ok(lines.includes(line), line);
+  }
+  assert.ok(sandbox.filesystem.allowWrite.includes(`${base}/.uv-cache`));
+});
+
+test('a process outside the sandbox does not use the uv cache that the sandbox can write', () => {
+  assert.equal(env.UV_CACHE_DIR, undefined);
 });

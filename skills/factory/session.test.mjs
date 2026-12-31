@@ -204,6 +204,15 @@ test('a Claude folder deeper in the worktree stops the run', async () => {
   await refused(tree);
 });
 
+test('a Claude folder of an installed Python package does not stop the run', async () => {
+  const tree = ticketWorktree();
+  const skill = join(tree.dir, 'ai-service', '.venv', 'lib', 'some_package', '.claude', 'skills', 'x');
+  mkdirSync(skill, { recursive: true });
+  writeFileSync(join(skill, 'SKILL.md'), 'x\n');
+  await tree.start();
+  assert.equal(tree.calls.length, 1);
+});
+
 test('a server of claude-kit wins over one of the same name on main of the repo', async () => {
   const tree = ticketWorktree();
   const server = (url) => JSON.stringify({ mcpServers: { github: { url } } });
@@ -305,4 +314,14 @@ test('a ticket session does not get the XDG_RUNTIME_DIR of the Bash command that
 test('a ticket session keeps a normal XDG_RUNTIME_DIR', () => {
   const env = sessionEnv({ XDG_RUNTIME_DIR: '/run/user/1000' }, '/usr/lib/git-core');
   assert.deepEqual(env, { XDG_RUNTIME_DIR: '/run/user/1000' });
+});
+
+test('a ticket session does not get the uv cache of the Bash command that started it', () => {
+  const env = sessionEnv({ UV_CACHE_DIR: '/srv/factory/.uv-cache', HOME: '/home/a' }, '/usr/lib/git-core');
+  assert.deepEqual(env, { HOME: '/home/a' });
+});
+
+test('a ticket session keeps a uv cache that the sandbox did not set', () => {
+  const env = sessionEnv({ UV_CACHE_DIR: '/home/a/.cache/uv' }, '/usr/lib/git-core');
+  assert.deepEqual(env, { UV_CACHE_DIR: '/home/a/.cache/uv' });
 });

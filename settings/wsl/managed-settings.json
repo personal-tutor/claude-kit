@@ -9,6 +9,10 @@
           {
             "type": "command",
             "command": "echo 'export XDG_RUNTIME_DIR=/srv/factory/.pnpm-state' >> \"$CLAUDE_ENV_FILE\""
+          },
+          {
+            "type": "command",
+            "command": "printf 'export %s\\n' UV_CACHE_DIR=/srv/factory/.uv-cache UV_PYTHON_DOWNLOADS=never UV_PYTHON_PREFERENCE=only-system >> \"$CLAUDE_ENV_FILE\""
           }
         ]
       }
@@ -28,6 +32,7 @@
         "/srv/factory/.pnpm-store",
         "/srv/factory/.pnpm-cache",
         "/srv/factory/.pnpm-state",
+        "/srv/factory/.uv-cache",
         "/srv/factory/.factory-worktrees",
         "/srv/factory/personal-ai-tutor-backend/.git",
         "/srv/factory/personal-ai-tutor-frontend/.git"
@@ -61,7 +66,9 @@
       "allowedDomains": [
         "github.com",
         "api.github.com",
-        "registry.npmjs.org"
+        "registry.npmjs.org",
+        "pypi.org",
+        "files.pythonhosted.org"
       ]
     }
   },
