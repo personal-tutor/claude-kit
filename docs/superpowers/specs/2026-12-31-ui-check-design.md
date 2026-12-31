@@ -47,7 +47,7 @@ claude-kit, after the frontend change is merged:
 
 - `factory.json`: add `pnpm test:e2e` to the frontend checks.
 - `factory-wsl.md`: install the browser, and replace "UI checks do not work here yet".
-- Factory design: update the gap.
+- Factory design: remove the UI gap from "Sessions", "Stage 1 results" and "Still to do". [#43](https://github.com/personal-tutor/claude-kit/pull/43) adds those lines.
 
 The user, outside the sandbox, from a folder that is not a repo:
 
