@@ -14,6 +14,8 @@ erDiagram
     TOPIC ||--o{ SESSION : "chat"
     SUBTOPIC |o--o{ SESSION : "started from"
     SESSION ||--o{ MESSAGE : contains
+    SOURCE |o--o{ MESSAGE : "cited in"
+    EXERCISE |o--o{ MESSAGE : "discussed in"
     EXERCISE ||--o{ ATTEMPT : "shown in"
 
     TOPIC {
@@ -42,6 +44,9 @@ erDiagram
         int position
         text summary "empty until generated"
         datetime passed_at "empty until the first finished quiz"
+        string generation_step "empty when nothing runs"
+        string generation_error "empty when nothing failed"
+        datetime generation_started_at "empty when nothing runs"
     }
     SESSION {
         uuid id
@@ -51,6 +56,10 @@ erDiagram
         uuid id
         string role "user, assistant"
         text content
+        uuid source_id "empty for model knowledge"
+        text source_fragment "empty for model knowledge"
+        boolean is_from_model_knowledge
+        uuid exercise_id "empty when no exercise is discussed, or after it was deleted or regenerated"
     }
     EXERCISE {
         uuid id
@@ -63,6 +72,8 @@ erDiagram
         datetime saved_at "empty if not saved"
         datetime mistake_opened_at "empty if no mistake"
         datetime mistake_closed_at "empty while the mistake is open"
+        datetime regenerated_at "empty if never regenerated"
+        int version "grows with each edit, regeneration and attempt"
         datetime created_at
         datetime updated_at
     }
@@ -80,9 +91,13 @@ erDiagram
 
 `EXERCISE` holds the current state, `ATTEMPT` holds the history. The history is kept, because the state can be rebuilt from it and it is needed to tune FSRS later.
 
+Attempts made before `regenerated_at` belong to the old question. They stay in the history, but do not count for the state of the exercise: an exercise without a later attempt is new and not answered, and a rebuild starts after that time.
+
 ## Exercise types
 
-The common fields serve repetition, "Today" and "My mistakes", so a new type does not change them. What depends on the type is in `payload`. Step A has one type, `recall`, with `answer`, `hint` and optional `options` (each with `text` and `is_correct`).
+The common fields serve repetition, "Today" and "My mistakes", so a new type does not change them. What depends on the type is in `payload`. Step A has one type, `recall`, with `answer`, `hint` and optional `options` (each with `id`, `text` and `is_correct`). An option keeps its ID when it is edited; a new option, also from a regeneration, gets a new ID.
+
+In step A exactly one option is correct. A later version **must** add questions with several correct options (issue [#81](https://github.com/personal-tutor/personal-ai-tutor-backend/issues/81)).
 
 ## How a `recall` exercise is shown
 
