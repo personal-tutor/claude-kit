@@ -66,7 +66,7 @@ type AttemptResult {
 }
 
 type Mutation {
-  submitAttempt(exerciseId: ID!, response: AttemptResponse!): AttemptResult!
+  submitAttempt(exerciseId: ID!, version: Int!, response: AttemptResponse!): AttemptResult!
 }
 ```
 
@@ -74,5 +74,6 @@ type Mutation {
 - The hint, the correct answer and the explanation come with the exercise, so a quiz reacts at once.
 - The server decides `is_correct`, the quiz rating, the FSRS log and the time. The client only says what the user did.
 - Nest.js supports `@oneOf` in code-first: `@InputType({ isOneOf: true })`.
-- An option ID that the exercise does not have, for example from a tab opened before a regeneration, is refused and nothing is saved.
+- `Exercise.version` grows with each regeneration. `submitAttempt` sends the version that was shown: an old one, for example from a tab opened before a regeneration, is refused and nothing is saved. An option ID that the exercise does not have is refused too.
+- `updateExercise` takes the whole option list: an existing option with its ID, a new one without. An unknown ID is refused.
 - A quiz has one correct option in step A. `selectedOptionIds` is a list, because [questions with several correct options](https://github.com/personal-tutor/personal-ai-tutor-backend/issues/81) come later.
