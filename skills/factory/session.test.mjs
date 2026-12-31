@@ -301,3 +301,8 @@ test('a ticket session does not get the XDG_RUNTIME_DIR of the Bash command that
   const env = sessionEnv({ XDG_RUNTIME_DIR: '/srv/factory/.pnpm-state', HOME: '/home/a' }, '/usr/lib/git-core');
   assert.deepEqual(env, { HOME: '/home/a' });
 });
+
+test('a ticket session keeps a normal XDG_RUNTIME_DIR', () => {
+  const env = sessionEnv({ XDG_RUNTIME_DIR: '/run/user/1000' }, '/usr/lib/git-core');
+  assert.deepEqual(env, { XDG_RUNTIME_DIR: '/run/user/1000' });
+});

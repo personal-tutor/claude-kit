@@ -64,7 +64,11 @@ export function sessionArgs(allowedMcp, servers, resume, platform = process.plat
 // Git is not in the default folder. Without it the push hook cannot run.
 // XDG_RUNTIME_DIR: the WSL settings set it for Bash commands to a folder that the
 // sandbox can write. Hooks and MCP servers of the session must not look there.
-export function sessionEnv({ XDG_RUNTIME_DIR, ...env }, gitExecPath) {
+export function sessionEnv(env, gitExecPath) {
+  if (env.XDG_RUNTIME_DIR?.endsWith('/.pnpm-state')) {
+    const { XDG_RUNTIME_DIR, ...rest } = env;
+    env = rest;
+  }
   // <git>/<mingw64 or ucrt64>/libexec/git-core
   const bash = resolve(gitExecPath, '..', '..', '..', 'bin', 'bash.exe');
   if (env.CLAUDE_CODE_GIT_BASH_PATH || !existsSync(bash)) return env;
