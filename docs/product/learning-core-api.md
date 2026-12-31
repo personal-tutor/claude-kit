@@ -32,7 +32,7 @@
 - `Subtopic` has `summary` (Markdown, empty until generated, diagrams are Mermaid code blocks), `sources` (the approved sources of the topic), `exercises` (a plain list), `messages` (a cursor connection, newest first) and `generation` (the current step and an error code: generation failed or monthly limit reached).
 - `Exercise` has the question, answer, hint, explanation, `docUrl`, `options` (ID, text, `isCorrect`; empty for a card only), `shownAs` (`QUIZ` or `CARD`, the server decides, see [the rule](learning-core-data.md#how-a-recall-exercise-is-shown)), `version`, `isSaved`, `isAnswered` (it has an attempt since it was made or last regenerated, so a quiz goes on with the others) and its subtopic with the topic (so "Discuss" can open the chat).
 - **Failed subtopic generation:** `generateSubtopic` also starts a failed one again, the current and the next subtopic too. It is refused while the monthly limit is reached. A run that takes too long, and a late result, are handled as for a topic.
-- `Message` has the role, content (Markdown), `source` (the source of the topic that the answer comes from), `sourceFragment` (the text used from it) and `isFromModelKnowledge`. With model knowledge the source and the fragment are empty. Messages are saved, so the chat is the same after a reload.
+- `Message` has the role, content (Markdown), `source` (the source of the topic that the answer comes from), `sourceFragment` (the text used from it) and `isFromModelKnowledge`. With model knowledge the source and the fragment are empty. Messages are saved, so the chat is the same after a reload. In step A a subtopic has one session: `askQuestion` adds to it and `messages` returns it. A question keeps its `exerciseId`, and `Message` returns that exercise.
 - `askQuestion(subtopicId, text, exerciseId)`: the text has 1 to 2000 characters, `exerciseId` is optional.
 - `today` returns at most 10 exercises and the next subtopic with its topic. The next subtopic is empty when there is none.
 
@@ -76,5 +76,6 @@ type Mutation {
 - Nest.js supports `@oneOf` in code-first: `@InputType({ isOneOf: true })`.
 - `Exercise.version` grows with each edit and regeneration. `submitAttempt` sends the version that was shown: an old one, for example from a tab opened before a change, is refused and nothing is saved. An option ID that the exercise does not have is refused too.
 - A client that edits an exercise while it is shown keeps the answer and sends it with the new version that `updateExercise` returns. If the edit changed the options, it drops the answer and shows the exercise again.
+- `regenerateExercise` and `deleteExercise` take the `version` too, and an old one is refused.
 - `updateExercise` takes the `version` that the client read (an old one is refused, as in `updatePlan`) and the whole option list: an existing option with its ID, a new one without. An unknown ID is refused.
 - A quiz has one correct option in step A. `selectedOptionIds` is a list, because [questions with several correct options](https://github.com/personal-tutor/personal-ai-tutor-backend/issues/81) come later.

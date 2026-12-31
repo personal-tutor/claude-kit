@@ -15,6 +15,7 @@ erDiagram
     SUBTOPIC |o--o{ SESSION : "started from"
     SESSION ||--o{ MESSAGE : contains
     SOURCE |o--o{ MESSAGE : "cited in"
+    EXERCISE |o--o{ MESSAGE : "discussed in"
     EXERCISE ||--o{ ATTEMPT : "shown in"
 
     TOPIC {
@@ -58,6 +59,7 @@ erDiagram
         uuid source_id "empty for model knowledge"
         text source_fragment "empty for model knowledge"
         boolean is_from_model_knowledge
+        uuid exercise_id "empty when no exercise is discussed"
     }
     EXERCISE {
         uuid id
