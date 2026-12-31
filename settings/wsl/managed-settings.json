@@ -1,7 +1,18 @@
 {
   "env": {
-    "REVIEW_REPOS": "/srv/factory/personal-ai-tutor-backend/.git:/srv/factory/personal-ai-tutor-frontend/.git",
-    "XDG_RUNTIME_DIR": "/srv/factory/.pnpm-state"
+    "REVIEW_REPOS": "/srv/factory/personal-ai-tutor-backend/.git:/srv/factory/personal-ai-tutor-frontend/.git"
+  },
+  "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "echo 'export XDG_RUNTIME_DIR=/srv/factory/.pnpm-state' >> \"$CLAUDE_ENV_FILE\""
+          }
+        ]
+      }
+    ]
   },
   "sandbox": {
     "enabled": true,

@@ -62,7 +62,9 @@ export function sessionArgs(allowedMcp, servers, resume, platform = process.plat
 
 // Claude Code does not find Git Bash when it is started from inside Git Bash and
 // Git is not in the default folder. Without it the push hook cannot run.
-export function sessionEnv(env, gitExecPath) {
+// XDG_RUNTIME_DIR: the WSL settings set it for Bash commands to a folder that the
+// sandbox can write. Hooks and MCP servers of the session must not look there.
+export function sessionEnv({ XDG_RUNTIME_DIR, ...env }, gitExecPath) {
   // <git>/<mingw64 or ucrt64>/libexec/git-core
   const bash = resolve(gitExecPath, '..', '..', '..', 'bin', 'bash.exe');
   if (env.CLAUDE_CODE_GIT_BASH_PATH || !existsSync(bash)) return env;
