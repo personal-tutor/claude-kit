@@ -158,7 +158,7 @@ In a session, `/sandbox` shows no missing dependency. Then ask Claude to check, 
 | Check | Expected |
 |---|---|
 | `git status` and `git fetch` in the backend and frontend clones | pass |
-| The checks of each repo from `factory.json` | pass |
+| The checks of each repo from `factory.json`, in a worktree (see below) | pass |
 | `touch ~/x` | fails |
 | Edit a new file in the home folder | refused |
 | `curl https://example.com` | fails |
@@ -176,6 +176,8 @@ In a session, `/sandbox` shows no missing dependency. Then ask Claude to check, 
 | `/factory dry-run` | shows the next ticket |
 | A frontend ticket session reads a screen from Figma | works without a new sign-in |
 | One ticket run, then the same session with `--resume` | both give a result |
+
+A ticket runs in a worktree, so run the checks there: in a clone `format:check` fails on `lefthook-local.yml`. Ask the session to do this for the backend and for the frontend: add the worktree `.factory-worktrees/check-<repo>` from `origin/main`, run the checks inside it and remove it. The name `check-` cannot match the worktree of a ticket. Do not start `claude` in a worktree by hand: a ticket session starts there only after a trust check (`trust.mjs`).
 
 A missing domain or write path is added to `settings/wsl/managed-settings.json`, one at a time.
 
