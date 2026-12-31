@@ -16,7 +16,7 @@ test('a tool that reads the design passes', () => {
 });
 
 test('a tool that writes, or one that is not known yet, is blocked', () => {
-  for (const tool of ['use_figma', 'send_code_to_figma', 'a_new_tool']) {
+  for (const tool of ['use_figma', 'send_code_to_figma', 'whoami', 'download_assets', 'a_new_tool']) {
     const run = guard(`mcp__figma__${tool}`);
     assert.equal(run.status, 2, tool);
     assert.match(run.stderr, /only reads Figma/);
