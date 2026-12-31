@@ -15,7 +15,7 @@
 
 1. Content is generated for the current and the next subtopic only. The code must allow the way of running to be replaced (for example with a batch API). A subtopic ahead of the queue is not generated when it is opened: the user starts it with a button, and the queue does not change.
 2. The user reads the summary and diagrams, then takes the quiz.
-3. After any finished quiz the subtopic is passed, and its exercises enter repetition. A quiz is finished when every exercise of the subtopic has an answer, so it can be finished after a break. The same check runs after an exercise is deleted.
+3. After any finished quiz the subtopic is passed, and its exercises enter repetition. A quiz is finished when every exercise of the subtopic has an answer, so it can be finished after a break. The same check runs after an exercise is deleted. A subtopic with no exercises left is not passed by this check.
 
 A simple chat on the subtopic screen answers questions about its material. An answer can be saved to the summary or turned into an exercise. "Discuss" on a mistake or a saved exercise opens the chat with that exercise as context. The messages are saved and stay after a reload. The chat has no memory of other chats and no search; in the data it is already a session, so step B can extend it.
 
@@ -25,7 +25,7 @@ A simple chat on the subtopic screen answers questions about its material. An an
 - Quiz answers are graded by the app. On a flashcard the user chooses: don't know, hard, or know.
 - The hint, the explanation and the documentation link are generated together with the question, so repetition needs no AI.
 - From any exercise the user can edit, delete or regenerate it, and **save** it to find it later and discuss it with the AI.
-- **Edit** changes the question, answer, hint, explanation or options and keeps the schedule and the history.
+- **Edit** changes the question, answer, hint, explanation or options and keeps the schedule and the history. Options are either empty (a card only) or have exactly one correct one; other edits are refused.
 - **Regenerate** makes a new question: the schedule starts again, an open mistake is closed and the history stays. If it fails, the old exercise stays.
 
 ## Mistakes
