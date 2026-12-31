@@ -60,7 +60,7 @@ Then the browser for `pnpm test:e2e`, where `<version>` is the version of `@play
       sudo env "PATH=$PATH" npx -y playwright@<version> install-deps chromium
       npx -y playwright@<version> install --only-shell chromium
 
-Run them from the home folder: a command in the sandbox cannot write there, so `npx` cannot pick up a package that a session put in the way. Run both again when the frontend changes the version. Never run Playwright or `pnpm test:e2e` by hand in a worktree: that runs the code of the worktree outside the sandbox.
+Run them from the home folder: a command in the sandbox cannot write there, so `npx` cannot pick up a package that a session put in the way. Run both again when the frontend changes the version. An older install needs both commands once. Never run Playwright or `pnpm test:e2e` by hand in a worktree: that runs the code of the worktree outside the sandbox.
 
 Run `claude` and `/login` with the claude.ai account. Remote Control does not work with an API key.
 
