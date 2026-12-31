@@ -30,6 +30,8 @@ Shared by all project repos. Each repo adds its own rules in `CODE_CONVENTIONS.m
 - One branch per issue: `feat/12-short-name`, `fix/...`, `chore/...`.
 - [Conventional Commits](https://www.conventionalcommits.org/): `feat: add quiz endpoint`.
 - Small pull requests, linked to the issue (`Closes #12`). CI is green before merge.
+- After each push to a pull request, wait for CI and read the review comments. Do not wait to be asked.
+- For each comment of the reviewer: fix it or decide not to, reply in its thread with what you did or why, then resolve it. Never resolve a thread of a person, or a `high` one without a fix.
 
 ## Security and cost
 
