@@ -8,7 +8,7 @@ A ticket session in WSL cannot see the screens that it builds, so the user check
 
 - The session takes screenshots at a phone and a desktop width, looks at them and compares them with the Figma screen.
 - Keyboard and focus behavior are tests that stay in the repo.
-- Everything that runs code of the worktree stays in the sandbox.
+- In WSL, everything that runs code of the worktree stays in the sandbox.
 
 ## Non-goals
 
