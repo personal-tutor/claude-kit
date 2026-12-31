@@ -6,6 +6,7 @@ import { join } from 'node:path';
 import { test } from 'node:test';
 
 import { ensureWorktree, readResult, runTicket, sessionArgs, sessionEnv } from './session.mjs';
+import { assertOwnGitFolder } from './trust.mjs';
 
 const valueOf = (args, flag) => args[args.indexOf(flag) + 1];
 const settingsOf = (args) => JSON.parse(valueOf(args, '--settings'));
@@ -232,6 +233,14 @@ test('a .git/commondir that names .git itself is the normal state in WSL', async
   writeFileSync(join(tree.clone, '.git', 'commondir'), '.\n');
   await tree.start();
   assert.equal(tree.calls.length, 1);
+});
+
+test('a .git/commondir with spaces around the dot is refused, as git would follow them', () => {
+  const { clone } = ticketWorktree();
+  for (const content of ['. \n', '.\t', ' .', '.\n.']) {
+    writeFileSync(join(clone, '.git', 'commondir'), content);
+    assert.throws(() => assertOwnGitFolder(clone), /not trusted/, JSON.stringify(content));
+  }
 });
 
 test('a commit that is only in the repo cannot pass as main', async () => {

@@ -41,7 +41,8 @@ function claudeFilesOnDisk(dir, folder = '') {
 // the file holds ".": it must exist so that the sandbox can protect it.
 export function assertOwnGitFolder(repo) {
   const file = join(repo, '.git', 'commondir');
-  if (existsSync(file) && readFileSync(file, 'utf8').trim() !== '.') {
+  // Git cuts only the line ends: a space or a tab would name another folder.
+  if (existsSync(file) && !/^\.[\r\n]*$/.test(readFileSync(file, 'utf8'))) {
     throw new Error('The repo is not trusted: .git/commondir names another git folder.');
   }
 }
