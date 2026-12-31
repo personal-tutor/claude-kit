@@ -75,6 +75,6 @@ type Mutation {
 - The server decides `is_correct`, the quiz rating, the FSRS log and the time. The client only says what the user did.
 - Nest.js supports `@oneOf` in code-first: `@InputType({ isOneOf: true })`.
 - `Exercise.version` grows with each edit and regeneration. `submitAttempt` sends the version that was shown: an old one, for example from a tab opened before a change, is refused and nothing is saved. An option ID that the exercise does not have is refused too.
-- A client that edits an exercise while it is shown keeps the answer and sends it with the new version that `updateExercise` returns.
+- A client that edits an exercise while it is shown keeps the answer and sends it with the new version that `updateExercise` returns. If the edit changed the options, it drops the answer and shows the exercise again.
 - `updateExercise` takes the `version` that the client read (an old one is refused, as in `updatePlan`) and the whole option list: an existing option with its ID, a new one without. An unknown ID is refused.
 - A quiz has one correct option in step A. `selectedOptionIds` is a list, because [questions with several correct options](https://github.com/personal-tutor/personal-ai-tutor-backend/issues/81) come later.
