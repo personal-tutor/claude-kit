@@ -54,6 +54,14 @@ Then, without `sudo`:
 - Lefthook: `npm install -g lefthook@2.3.3`
 - Gitleaks 8.30.1: the `linux_x64` file of the [release](https://github.com/gitleaks/gitleaks/releases/tag/v8.30.1). Check it with the checksums file there and put `gitleaks` in a folder on `PATH`.
 
+Then the browser for `pnpm test:e2e`, where `<version>` is the version of `@playwright/test` in the `package.json` of the frontend. `install-deps` installs system libraries: it needs `sudo` and runs the code of the package as root.
+
+      cd ~
+      sudo env "PATH=$PATH" npx -y playwright@<version> install-deps chromium
+      npx -y playwright@<version> install --only-shell chromium
+
+Run them from the home folder: a command in the sandbox cannot write there, so `npx` cannot pick up a package that a session put in the way. Run both again when the frontend changes the version. An older install needs both commands once. Never run Playwright or `pnpm test:e2e` by hand in a worktree: that runs the code of the worktree outside the sandbox.
+
 Run `claude` and `/login` with the claude.ai account. Remote Control does not work with an API key.
 
 ## 3. Token
@@ -92,7 +100,7 @@ In the start folder of a session the sandbox puts `/dev/null` in place of some n
 
     cd /srv/factory
     for repo in claude-kit personal-ai-tutor-backend personal-ai-tutor-frontend; do
-      for name in .bash_profile .bashrc .gitconfig .gitmodules .idea .profile .ripgreprc .vscode .zprofile .zshrc .claude/agents .claude/commands .claude/hooks .claude/launch.json .claude/loop.md .claude/output-styles .claude/routines .claude/scheduled_tasks.json .claude/skills .claude/workflows; do
+      for name in .bash_profile .bashrc .gitconfig .gitmodules .idea .profile .ripgreprc .vscode .zprofile .zshrc .claude/agents .claude/commands .claude/hooks .claude/launch.json .claude/loop.md .claude/output-styles .claude/routines .claude/scheduled_tasks.json .claude/skills .claude/workflows lefthook-local.yml; do
         grep -qxF "/$name" $repo/.git/info/exclude || echo "/$name" >> $repo/.git/info/exclude
       done
     done
@@ -162,7 +170,7 @@ In a session, `/sandbox` shows no missing dependency. Then ask Claude to check, 
 
 A missing domain or write path is added to `settings/wsl/managed-settings.json`, one at a time.
 
-**UI checks do not work here yet.** A ticket session gets no Playwright and no language server: they run outside the sandbox and could load code from `node_modules`. Check the screens yourself before you merge a frontend pull request.
+**Screens.** A ticket session gets no Playwright MCP and no language server: they run outside the sandbox and could load code from `node_modules`. It checks the screens with `pnpm test:e2e` inside the sandbox and looks at the screenshots. A real Android phone is still yours to check.
 
 ## 6. Remote Control
 

@@ -22,7 +22,7 @@
       "name": "personal-ai-tutor-frontend",
       "path": "../personal-ai-tutor-frontend",
       "mcp": ["github", "context7", "playwright", "figma"],
-      "checks": ["pnpm install --frozen-lockfile", "pnpm codegen", "pnpm typecheck", "pnpm lint", "pnpm format:check", "pnpm test", "pnpm build"]
+      "checks": ["pnpm install --frozen-lockfile", "pnpm codegen", "pnpm typecheck", "pnpm lint", "pnpm format:check", "pnpm test", "pnpm test:e2e", "pnpm build"]
     }
   ]
 }
