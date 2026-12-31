@@ -49,7 +49,7 @@ Runs are local. Nothing runs without supervision before stage 1.
 ## Sessions
 
 - One session in `claude-kit` drives the queue. Each ticket runs in its own `claude -p` session inside its repo, with that repo's `CLAUDE.md`, conventions, hooks, skills and MCP servers.
-- The config lists the MCP servers of each repo that the factory may use. Today: `playwright` and `figma` (read tools only) for the frontend, plus `github` and `context7`. `neon` and `stitch` are off and can be added later. In WSL, `playwright` is not loaded yet: see "Stage 1 results".
+- The config lists the MCP servers of each repo that the factory may use. Today: `playwright` and `figma` (read tools only) for the frontend, plus `github` and `context7`. `neon` and `stitch` are off and can be added later. In WSL, the `playwright` server is not loaded: a session checks screens with `pnpm test:e2e` ([UI check](2026-12-31-ui-check-design.md)).
 - The factory has no access to Neon. It tests migrations on a local database, and the user applies them.
 - Mentor mode and the `learning-output-style` plugin are off in factory runs only.
 - A ticket session that has a question stops. The driving session asks the user, goes on with other tickets, and continues that ticket session with the answer. With Remote Control the user answers from the phone.
@@ -107,13 +107,11 @@ The factory is part of the `dev-kit` plugin. Everything about one project (repos
 - A backend ticket (#75, PR #76) went from the board to a pull request. Its session stopped with a question and went on with `--resume`.
 - A frontend ticket (#24, PR #40) did the same and read its screen from Figma.
 - Remote Control from the phone works.
-- Gap: a ticket session in WSL cannot see the screens that it builds. It gets no Playwright MCP, because that server runs outside the sandbox. The user checks layout, focus and keyboard by hand.
 - Not done yet: a full unattended run.
 
 ## Still to do
 
 - Stage 0: a CI review that fails on `high` needs a new review tag and an update in each repo.
-- UI checks in WSL, inside the sandbox.
 - The user checks that Secret Protection and Push protection are on in all 5 repos.
 
 ## Related

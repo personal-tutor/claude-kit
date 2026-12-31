@@ -53,6 +53,13 @@ Then, without `sudo`:
 - Claude Code: `curl -fsSL https://claude.ai/install.sh | bash`
 - Lefthook: `npm install -g lefthook@2.3.3`
 - Gitleaks 8.30.1: the `linux_x64` file of the [release](https://github.com/gitleaks/gitleaks/releases/tag/v8.30.1). Check it with the checksums file there and put `gitleaks` in a folder on `PATH`.
+Then the browser for `pnpm test:e2e`, with the version of `@playwright/test` in the `package.json` of the frontend. `install-deps` installs system libraries: it needs `sudo` and runs the code of the package as root.
+
+      cd ~
+      sudo env "PATH=$PATH" npx -y playwright@1.66.1 install-deps chromium
+      npx -y playwright@1.66.1 install --only-shell chromium
+
+Run them from the home folder: a command in the sandbox cannot write there, so `npx` cannot pick up a package that a session put in the way. Run both again when the frontend changes the version.
 
 Run `claude` and `/login` with the claude.ai account. Remote Control does not work with an API key.
 
@@ -162,7 +169,7 @@ In a session, `/sandbox` shows no missing dependency. Then ask Claude to check, 
 
 A missing domain or write path is added to `settings/wsl/managed-settings.json`, one at a time.
 
-**UI checks do not work here yet.** A ticket session gets no Playwright and no language server: they run outside the sandbox and could load code from `node_modules`. Check the screens yourself before you merge a frontend pull request.
+**Screens.** A ticket session gets no Playwright MCP and no language server: they run outside the sandbox and could load code from `node_modules`. It checks the screens with `pnpm test:e2e` inside the sandbox and looks at the screenshots. A real Android phone is still yours to check.
 
 ## 6. Remote Control
 
