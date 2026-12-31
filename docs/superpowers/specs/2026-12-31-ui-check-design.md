@@ -49,8 +49,9 @@ claude-kit, after the frontend change is merged:
 - `factory-wsl.md`: install the browser, and replace "UI checks do not work here yet".
 - Factory design: remove the UI gap from "Sessions", "Stage 1 results" and "Still to do". [#43](https://github.com/personal-tutor/claude-kit/pull/43) adds those lines.
 
-The user, outside the sandbox, from a folder that is not a repo:
+The user, outside the sandbox, from the home folder. A command in the sandbox cannot write there, so `npx` cannot pick up a package that a session put in the way:
 
+    cd ~
     sudo env "PATH=$PATH" npx -y playwright@<version> install-deps chromium
     npx -y playwright@<version> install --only-shell chromium
 
