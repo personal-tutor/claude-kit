@@ -41,7 +41,7 @@ Frontend:
 - `e2e/`: a first test of the existing screens (screenshots, keyboard, focus).
 - `pnpm test:e2e`. The tests call `page.screenshot`, so a passing run saves them too. Screenshots go to `test-results/`, which git ignores.
 - Vitest, ESLint and TypeScript settings so that `e2e/` is checked by the right tool.
-- `CODE_CONVENTIONS.md`: a change of a screen has an e2e test, and the author looks at its screenshots and compares them with the Figma screen, when the ticket has one.
+- `CODE_CONVENTIONS.md`: a change of a screen has an e2e test, and the author looks at its screenshots and compares them with the Figma screen, when the ticket has one. The Playwright version does not change without asking. When the browser is missing, the session stops with `question`.
 - `CLAUDE.md`: `pnpm test:e2e` is in the list of checks, so the user's own sessions run it too, not only the factory.
 - `README.md`: the new command, and how to install the browser on Windows.
 
