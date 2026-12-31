@@ -1,6 +1,6 @@
 ---
 name: code-conventions
-description: Use before writing, changing or reviewing code, tests or commits. General rules shared by all project repos.
+description: Use before writing, changing or reviewing code, tests or commits, and before a push or answering review comments on a pull request. General rules shared by all project repos.
 ---
 
 # General code conventions
