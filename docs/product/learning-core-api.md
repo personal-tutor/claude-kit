@@ -30,8 +30,9 @@
 ## Subtopic, exercises and chat
 
 - `Subtopic` has `summary` (Markdown, empty until generated, diagrams are Mermaid code blocks), `sources`, `exercises` (a plain list), `messages` (a cursor connection, newest first) and `generation` (the current step and an error code: generation failed or monthly limit reached).
-- `Exercise` has the question, answer, hint, explanation, `docUrl`, `options` (ID, text, `isCorrect`; empty for a card only), `shownAs` (`QUIZ` or `CARD`, the server decides, see [the rule](learning-core-data.md#how-a-recall-exercise-is-shown)) and `isSaved`.
-- `Message` has the role, content (Markdown), source URL and `isFromModelKnowledge`. Messages are saved, so the chat is the same after a reload.
+- `Exercise` has the question, answer, hint, explanation, `docUrl`, `options` (ID, text, `isCorrect`; empty for a card only), `shownAs` (`QUIZ` or `CARD`, the server decides, see [the rule](learning-core-data.md#how-a-recall-exercise-is-shown)), `isSaved`, `isAnswered` (it has at least one attempt, so a quiz goes on with the others) and its subtopic with the topic (so "Discuss" can open the chat).
+- **Failed subtopic generation:** `generateSubtopic` also starts a failed one again, the current and the next subtopic too. It is refused while the monthly limit is reached. A run that takes too long, and a late result, are handled as for a topic.
+- `Message` has the role, content (Markdown), source URL (empty for pasted text and for the model's own knowledge) and `isFromModelKnowledge`. Messages are saved, so the chat is the same after a reload.
 - `askQuestion(subtopicId, text, exerciseId)`: the text has 1 to 2000 characters, `exerciseId` is optional.
 - `today` returns at most 10 exercises and the next subtopic with its topic. The next subtopic is empty when there is none.
 
@@ -39,6 +40,7 @@
 
 - `progress` returns the last 7 days, oldest first, each with the date (`YYYY-MM-DD`) and the number of exercises, and three lists of topics: learned, fading and gap. Archived topics are not included.
 - `usage` returns `spentUsd`, `limitUsd` and `isLimitReached`.
+- **Not defined yet:** when a topic is learned, fading or a gap, and whether the number of a day counts attempts or different exercises. Decide both before the real data is built. The contract does not depend on them.
 
 ## Submitting an answer
 

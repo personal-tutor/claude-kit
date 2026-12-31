@@ -42,6 +42,9 @@ erDiagram
         int position
         text summary "empty until generated"
         datetime passed_at "empty until the first finished quiz"
+        string generation_step "empty when nothing runs"
+        string generation_error "empty when nothing failed"
+        datetime generation_started_at "empty when nothing runs"
     }
     SESSION {
         uuid id
@@ -51,7 +54,8 @@ erDiagram
         uuid id
         string role "user, assistant"
         text content
-        string source_url "empty when the answer is from the model's own knowledge"
+        string source_url "empty for pasted text and for model knowledge"
+        boolean is_from_model_knowledge
     }
     EXERCISE {
         uuid id
