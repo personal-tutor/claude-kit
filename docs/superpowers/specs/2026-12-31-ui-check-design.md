@@ -37,7 +37,7 @@ Each sandboxed command has its own `localhost`, so the tests start the dev serve
 Frontend:
 
 - `@playwright/test`, with an exact version, because the installed browser must match it.
-- `playwright.config.ts`: `webServer` runs `pnpm dev:mock` on its own port, not the one of `pnpm dev`, with `--strictPort` and `reuseExistingServer: false`, so the tests never check another running server; two projects, desktop and phone, both Chromium.
+- `playwright.config.ts`: `webServer` runs `pnpm dev:mock` on its own port, not the one of `pnpm dev`, with `--strictPort` and `reuseExistingServer: false`, so the tests never check another running server; two projects, desktop and phone, both Chromium. `reporter: 'list'`: the HTML reporter opens a report server after a failure and waits, and a session that nobody watches would hang.
 - `e2e/`: a first test of the existing screens (screenshots, keyboard, focus).
 - `pnpm test:e2e`. Screenshots go to `test-results/`, which git ignores.
 - Vitest, ESLint and TypeScript settings so that `e2e/` is checked by the right tool.
