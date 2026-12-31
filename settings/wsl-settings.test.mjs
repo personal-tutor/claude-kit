@@ -78,3 +78,9 @@ test('the Read tool cannot open the sign-in files and the token', () => {
     assert.ok(permissions.deny.includes(`Read(${path})`), path);
   }
 });
+
+test('pnpm can create its lock file in the sandbox', () => {
+  // pnpm puts the lock in XDG_RUNTIME_DIR, and /run/user/<id> is read only there.
+  assert.equal(env.XDG_RUNTIME_DIR, `${base}/.pnpm-state`);
+  assert.ok(sandbox.filesystem.allowWrite.includes(env.XDG_RUNTIME_DIR));
+});

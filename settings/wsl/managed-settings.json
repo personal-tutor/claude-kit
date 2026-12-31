@@ -1,6 +1,7 @@
 {
   "env": {
-    "REVIEW_REPOS": "/srv/factory/personal-ai-tutor-backend/.git:/srv/factory/personal-ai-tutor-frontend/.git"
+    "REVIEW_REPOS": "/srv/factory/personal-ai-tutor-backend/.git:/srv/factory/personal-ai-tutor-frontend/.git",
+    "XDG_RUNTIME_DIR": "/srv/factory/.pnpm-state"
   },
   "sandbox": {
     "enabled": true,
