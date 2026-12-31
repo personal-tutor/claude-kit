@@ -54,7 +54,8 @@ erDiagram
         uuid id
         string role "user, assistant"
         text content
-        string source_url "empty for pasted text and for model knowledge"
+        uuid source_id "empty for model knowledge"
+        text source_fragment "empty for model knowledge"
         boolean is_from_model_knowledge
     }
     EXERCISE {
@@ -68,6 +69,7 @@ erDiagram
         datetime saved_at "empty if not saved"
         datetime mistake_opened_at "empty if no mistake"
         datetime mistake_closed_at "empty while the mistake is open"
+        datetime regenerated_at "empty if never regenerated"
         datetime created_at
         datetime updated_at
     }
@@ -84,6 +86,8 @@ erDiagram
 ```
 
 `EXERCISE` holds the current state, `ATTEMPT` holds the history. The history is kept, because the state can be rebuilt from it and it is needed to tune FSRS later.
+
+Attempts made before `regenerated_at` belong to the old question. They stay in the history, but do not count for the state of the exercise: an exercise without a later attempt is new and not answered, and a rebuild starts after that time.
 
 ## Exercise types
 
