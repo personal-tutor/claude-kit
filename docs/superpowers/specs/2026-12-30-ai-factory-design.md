@@ -49,7 +49,7 @@ Runs are local. Nothing runs without supervision before stage 1.
 ## Sessions
 
 - One session in `claude-kit` drives the queue. Each ticket runs in its own `claude -p` session inside its repo, with that repo's `CLAUDE.md`, conventions, hooks, skills and MCP servers.
-- The config lists the MCP servers of each repo that the factory may use. Today: `playwright` for the frontend, plus `github` and `context7`. `neon`, `figma` and `stitch` are off and can be added later.
+- The config lists the MCP servers of each repo that the factory may use. Today: `playwright` and `figma` (read tools only) for the frontend, plus `github` and `context7`. `neon` and `stitch` are off and can be added later.
 - The factory has no access to Neon. It tests migrations on a local database, and the user applies them.
 - Mentor mode and the `learning-output-style` plugin are off in factory runs only.
 - A ticket session that has a question stops. The driving session asks the user, goes on with other tickets, and continues that ticket session with the answer. With Remote Control the user answers from the phone.

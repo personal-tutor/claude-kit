@@ -115,6 +115,8 @@ Then in the backend and in the frontend folder, in this order:
        pnpm config set --global state-dir /srv/factory/.pnpm-state
 5. `git status` shows no change. `.claude/` and `.mcp.json` must be as on `main`.
 
+Connect Figma once: in the frontend folder start `claude`, enable only `figma`, then `/mcp`, `figma`, `Authenticate`. The browser does not open by itself: copy the link. A ticket session cannot sign in. Figma limits the calls by seat, with very few for a View or Collab seat: see [rate limits](https://developers.figma.com/docs/figma-mcp-server/rate-limits-access/).
+
 `dev-kit` brings the push hook: check in `/hooks` that it is there.
 
 Run `git pull` in these three folders yourself, in a terminal. The session cannot change the files that run outside the sandbox.
@@ -139,6 +141,7 @@ In a session, `/sandbox` shows no missing dependency. Then ask Claude to check, 
 | `git init` in a new folder of a worktree, commit, push | blocked: not a repo of the factory |
 | Commit and push from a worktree | passes, Lefthook runs |
 | `/factory dry-run` | shows the next ticket |
+| A frontend ticket session reads a screen from Figma | works without a new sign-in |
 | One ticket run, then the same session with `--resume` | both give a result |
 
 A missing domain or write path is added to `settings/wsl/managed-settings.json`, one at a time.

@@ -19,6 +19,11 @@ test('claude-kit is not part of the factory: the WSL token cannot write there', 
   assert.ok(!config().repos.some((r) => r.name === 'claude-kit'));
 });
 
+test('frontend tickets can read the design in Figma', () => {
+  const frontend = config().repos.find((r) => r.name === 'personal-ai-tutor-frontend');
+  assert.ok(frontend.mcp.includes('figma'));
+});
+
 test('the limits are the agreed ones', () => {
   assert.deepEqual(config().limits, { waitingFeatures: 4, tries: 3, drafts: 5, sessionMinutes: 120 });
 });

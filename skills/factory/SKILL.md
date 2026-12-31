@@ -7,7 +7,7 @@ description: Run the AI factory, which turns ready tickets into pull requests. U
 
 You drive the queue. Each ticket is done by its own session, started by `start.mjs` in this folder. You do not write the code of a ticket yourself.
 
-Files in this folder: `start.mjs` (the only script to run), `queue.mjs` (chooses the ticket), `request.mjs` (checks the command), `session.mjs` (runs its session), `trust.mjs` (checks the worktree), `process.mjs` (ends a hung session with all its processes), `ticket-prompt.md` (what that session is told). `factory.json` in the root of `claude-kit` holds the board, the repos and the limits.
+Files in this folder: `start.mjs` (the only script to run), `queue.mjs` (chooses the ticket), `request.mjs` (checks the command), `session.mjs` (runs its session), `trust.mjs` (checks the worktree), `figma-guard.mjs` (keeps Figma read only), `process.mjs` (ends a hung session with all its processes), `ticket-prompt.md` (what that session is told). `factory.json` in the root of `claude-kit` holds the board, the repos and the limits.
 
 `/factory dry-run`: do only the first line of "Start check", then "Read the board", print the result and stop. Change nothing.
 
