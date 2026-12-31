@@ -39,7 +39,7 @@ Frontend:
 - `@playwright/test`, with an exact version, because the installed browser must match it.
 - `playwright.config.ts`: `webServer` runs `pnpm dev:mock` on its own port, not the one of `pnpm dev`, with `--strictPort` and `reuseExistingServer: false`, so the tests never check another running server; two projects, desktop and phone, both Chromium. `reporter: 'list'`: the HTML reporter opens a report server after a failure and waits, and a session that nobody watches would hang.
 - `e2e/`: a first test of the existing screens (screenshots, keyboard, focus).
-- `pnpm test:e2e`. The tests call `page.screenshot`, so a passing run saves them too. Screenshots go to `test-results/`, which git ignores.
+- `pnpm test:e2e`. The tests call `page.screenshot` with `path: testInfo.outputPath(...)`, so a passing run saves them too and the two projects do not overwrite each other. Screenshots go to `test-results/`, which git ignores.
 - Vitest, ESLint and TypeScript settings so that `e2e/` is checked by the right tool.
 - `CODE_CONVENTIONS.md`: a change of a screen has an e2e test, and the author looks at its screenshots and compares them with the Figma screen, when the ticket has one. The Playwright version does not change without asking. When the browser is missing, the session stops with `question`.
 - `CLAUDE.md`: `pnpm test:e2e` is in the list of checks, so the user's own sessions run it too, not only the factory.
