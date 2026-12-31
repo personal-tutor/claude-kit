@@ -88,7 +88,7 @@ Code that tests run can read this token. That is why it has few rights.
 
 `.git/commondir` with `.` means "this folder". The sandbox protects the file, and git fails when a protected file is missing.
 
-The settings set `XDG_RUNTIME_DIR` to `.pnpm-state`: pnpm puts its lock file there, and `/run/user` is read only in the sandbox. pnpm ignores a folder that the group can write to, so the guide runs `chmod 700`.
+The settings set `XDG_RUNTIME_DIR` to `.pnpm-state`: pnpm puts its lock file there, and `/run/user` is read only in the sandbox. pnpm ignores a folder that the group can write to, so the guide runs `chmod 700`. An older install needs `chmod 700 /srv/factory/.pnpm-state` once.
 
 The factory lives outside the home folder, because the settings forbid the Edit tool to change anything in it.
 
