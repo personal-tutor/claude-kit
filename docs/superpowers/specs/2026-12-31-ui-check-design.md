@@ -41,7 +41,7 @@ Frontend:
 - `e2e/`: a first test of the existing screens (screenshots, keyboard, focus).
 - `pnpm test:e2e`. Screenshots go to `test-results/`, which git ignores.
 - Vitest, ESLint and TypeScript settings so that `e2e/` is checked by the right tool.
-- `CODE_CONVENTIONS.md`: a change of a screen has an e2e test, and the author looks at its screenshots.
+- `CODE_CONVENTIONS.md`: a change of a screen has an e2e test, and the author looks at its screenshots and compares them with the Figma screen, when the ticket has one.
 
 claude-kit, after the frontend change is merged:
 
@@ -54,12 +54,15 @@ The user, outside the sandbox, from a folder that is not a repo:
     sudo env "PATH=$PATH" npx -y playwright@<version> install-deps chromium
     npx -y playwright@<version> install --only-shell chromium
 
-Never run Playwright from a worktree outside the sandbox. Run the second command again when the version changes. A factory run on Windows needs it too.
+Run the second command again when the version changes. In WSL, never run Playwright by hand from a worktree.
+
+A factory run on Windows has no sandbox (stage 0): all its checks already run the code of the worktree there, and `pnpm test:e2e` is one more. This is accepted while the user starts such a run and stays near. It needs the browser on Windows too.
 
 `session.mjs`, the managed settings and the list of domains do not change.
 
 ## Risks
 
 - Chromium runs without its own sandbox (the Playwright default). The WSL sandbox is around it, and it opens only the app of the worktree.
+- On Windows, the tests and Chromium run without a sandbox, like the other checks.
 - Linux rendering differs a little from Windows and Android.
 - A model can miss small visual faults in a screenshot.
