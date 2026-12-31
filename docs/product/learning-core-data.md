@@ -14,6 +14,7 @@ erDiagram
     TOPIC ||--o{ SESSION : "chat"
     SUBTOPIC |o--o{ SESSION : "started from"
     SESSION ||--o{ MESSAGE : contains
+    SOURCE |o--o{ MESSAGE : "cited in"
     EXERCISE ||--o{ ATTEMPT : "shown in"
 
     TOPIC {
