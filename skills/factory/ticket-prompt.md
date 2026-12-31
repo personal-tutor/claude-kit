@@ -14,7 +14,8 @@ Read the ticket with the GitHub MCP tools. Do the work in this folder, which is 
 
 - Write a failing test before the code.
 - Run every command of the checks below and read the output.
-- In WSL the clones hide some paths from git: `.vscode`, `.idea`, `.gitmodules`, shell settings such as `.profile`, and most folders in `.claude`. When a new file of yours has such a path, add it with `git add -f <path>`, or the pull request misses it.
+- Do not create or change files in `.claude/` or `.mcp.json`: the factory does not run a worktree with such a change again. When the ticket needs it, stop with `question`.
+- In WSL the clones hide some paths from git: `.vscode`, `.idea`, `.gitmodules` and shell settings such as `.profile`. When a new file of yours has such a path, add it with `git add -f <path>`, or the pull request misses it.
 
 ## Pull request
 
