@@ -45,7 +45,7 @@ test('an added CLAUDE.local.md stops the run', async () => {
 test('every Figma tool of a ticket session goes through the guard', () => {
   const [hook] = settingsOf(sessionArgs(['figma'], {})).hooks.PreToolUse;
   assert.equal(hook.matcher, 'mcp__figma__.*');
-  assert.match(hook.hooks[0].command, /^node ".*figma-guard\.mjs"$/);
+  assert.match(hook.hooks[0].command, /^node ".*figma-guard\.mjs" \|\| exit 2$/);
 });
 
 test('the learning style is off and the project is loaded', () => {
