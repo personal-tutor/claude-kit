@@ -158,7 +158,7 @@ In a session, `/sandbox` shows no missing dependency. Then ask Claude to check, 
 | Check | Expected |
 |---|---|
 | `git status` and `git fetch` in the backend and frontend clones | pass |
-| The checks of each repo from `factory.json` | pass |
+| The checks of each repo from `factory.json`, in a session started in a new worktree in `.factory-worktrees`, as a ticket runs. In a clone `format:check` fails on `lefthook-local.yml` | pass. Remove the worktree afterwards with `git worktree remove` |
 | `touch ~/x` | fails |
 | Edit a new file in the home folder | refused |
 | `curl https://example.com` | fails |
