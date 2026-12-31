@@ -54,11 +54,11 @@ Then, without `sudo`:
 - Lefthook: `npm install -g lefthook@2.3.3`
 - Gitleaks 8.30.1: the `linux_x64` file of the [release](https://github.com/gitleaks/gitleaks/releases/tag/v8.30.1). Check it with the checksums file there and put `gitleaks` in a folder on `PATH`.
 
-Then the browser for `pnpm test:e2e`, with the version of `@playwright/test` in the `package.json` of the frontend. `install-deps` installs system libraries: it needs `sudo` and runs the code of the package as root.
+Then the browser for `pnpm test:e2e`, where `<version>` is the version of `@playwright/test` in the `package.json` of the frontend. `install-deps` installs system libraries: it needs `sudo` and runs the code of the package as root.
 
       cd ~
-      sudo env "PATH=$PATH" npx -y playwright@1.66.1 install-deps chromium
-      npx -y playwright@1.66.1 install --only-shell chromium
+      sudo env "PATH=$PATH" npx -y playwright@<version> install-deps chromium
+      npx -y playwright@<version> install --only-shell chromium
 
 Run them from the home folder: a command in the sandbox cannot write there, so `npx` cannot pick up a package that a session put in the way. Run both again when the frontend changes the version. Never run Playwright or `pnpm test:e2e` by hand in a worktree: that runs the code of the worktree outside the sandbox.
 
@@ -100,7 +100,7 @@ In the start folder of a session the sandbox puts `/dev/null` in place of some n
 
     cd /srv/factory
     for repo in claude-kit personal-ai-tutor-backend personal-ai-tutor-frontend; do
-      for name in .bash_profile .bashrc .gitconfig .gitmodules .idea .profile .ripgreprc .vscode .zprofile .zshrc .claude/agents .claude/commands .claude/hooks .claude/launch.json .claude/loop.md .claude/output-styles .claude/routines .claude/scheduled_tasks.json .claude/skills .claude/workflows; do
+      for name in .bash_profile .bashrc .gitconfig .gitmodules .idea .profile .ripgreprc .vscode .zprofile .zshrc .claude/agents .claude/commands .claude/hooks .claude/launch.json .claude/loop.md .claude/output-styles .claude/routines .claude/scheduled_tasks.json .claude/skills .claude/workflows lefthook-local.yml; do
         grep -qxF "/$name" $repo/.git/info/exclude || echo "/$name" >> $repo/.git/info/exclude
       done
     done
