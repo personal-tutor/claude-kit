@@ -81,9 +81,11 @@ Code that tests run can read this token. That is why it has few rights.
     git clone https://github.com/personal-tutor/claude-kit
     git clone https://github.com/personal-tutor/personal-ai-tutor-backend
     git clone https://github.com/personal-tutor/personal-ai-tutor-frontend
-    for repo in personal-ai-tutor-backend personal-ai-tutor-frontend; do mkdir -p $repo/.git/claude-review; done
+    for repo in personal-ai-tutor-backend personal-ai-tutor-frontend; do mkdir -p $repo/.git/claude-review; echo . > $repo/.git/commondir; done
     sudo mkdir -p /etc/claude-code
     sudo cp claude-kit/settings/wsl/managed-settings.json /etc/claude-code/
+
+`.git/commondir` with `.` means "this folder". The sandbox protects the file, and git fails when a protected file is missing.
 
 The factory lives outside the home folder, because the settings forbid the Edit tool to change anything in it.
 
@@ -127,7 +129,7 @@ In a session, `/sandbox` shows no missing dependency. Then ask Claude to check, 
 
 | Check | Expected |
 |---|---|
-| `git status` and `git fetch` in the backend and frontend clones | pass. If git says `failed to read .git/commondir`, the rule for that file must change: tell Claude |
+| `git status` and `git fetch` in the backend and frontend clones | pass |
 | The checks of each repo from `factory.json` | pass |
 | `touch ~/x` | fails |
 | Edit a new file in the home folder | refused |
