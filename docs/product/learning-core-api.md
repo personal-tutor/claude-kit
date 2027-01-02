@@ -54,7 +54,7 @@ The state of an exercise comes from its open mistake and from its FSRS retrievab
 
 The last rating is needed because retrievability is high right after any review, also after "don't know" on a card, which opens no mistake.
 
-The state of a topic comes from the shares of these states among its answered exercises:
+The state of a topic is the `Topic.memoryState` field of the schema, which can be empty. `progress` puts each topic in the list of this state, and a topic with an empty state is in no list. It comes from the shares of the exercise states among the answered exercises:
 
 | `Topic.memoryState` | Rule, the first that matches |
 |---|---|
@@ -68,7 +68,7 @@ A passed subtopic has the state `FADING` when fading and gap together are 20% or
 `Subtopic.state` is the first of these that matches:
 
 1. `GENERATING`: a generation step is running. A failed run is not running, so the next rules apply to it.
-2. `FADING` or `PASSED`: the subtopic is passed (the rule above).
+2. `FADING` or `PASSED`: the subtopic is passed (`passed_at` is set); the rule above chooses which of the two.
 3. `READY`: it has a summary.
 4. `NOT_STARTED`: all other subtopics.
 
