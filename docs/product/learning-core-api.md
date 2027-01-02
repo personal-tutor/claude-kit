@@ -65,7 +65,12 @@ The state of a topic comes from the shares of these states among its answered ex
 
 A passed subtopic has the state `FADING` when fading and gap together are 20% or more of its answered exercises. Otherwise, also with no answered exercise, it stays `PASSED`.
 
-When more than one subtopic state fits, `GENERATING` comes first (also for a passed subtopic), then `PASSED` or `FADING`, then `READY`.
+`Subtopic.state` is the first of these that matches:
+
+1. `GENERATING`: a generation step is running. A failed run is not running, so the next rules apply to it.
+2. `FADING` or `PASSED`: the subtopic is passed (the rule above).
+3. `READY`: it has a summary.
+4. `NOT_STARTED`: all other subtopics.
 
 ### Exercises in a day
 
