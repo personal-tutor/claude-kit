@@ -24,7 +24,7 @@ Issue body, in this order. Write in the language `CLAUDE.md` sets for GitHub.
 
 | Section | Content | Include |
 |---|---|---|
-| **Owner** | `me` or `Claude` | always, first line |
+| **Owner** | `me`, `Claude` or `Ai-session` | always, first line |
 | **Problem** | what is missing and why it matters | always |
 | **Scope** | what gets built | always |
 | **Out of scope** | nearby things left out, with the task that covers them | always |
@@ -40,7 +40,8 @@ Examples: [example-ai.md](example-ai.md) (`Owner: me`), [example-frontend.md](ex
 ## Owner
 
 - `me`: AI features and anything new to the user that is worth learning.
-- `Claude`: routine work (skeletons, CI, configs).
+- `Claude`: routine work that the factory can do alone (skeletons, configs).
+- `Ai-session`: Claude does it in a normal session with the user nearby. Use it when the task changes a GitHub workflow, needs something outside the factory sandbox (for example Docker), or needs a decision or an action of the user during the work. The factory does not take it.
 
 The user can change it for any task.
 
