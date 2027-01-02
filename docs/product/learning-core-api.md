@@ -29,7 +29,7 @@
 
 ## Subtopic, exercises and chat
 
-- `Subtopic` has `summary` (Markdown, empty until generated, diagrams are Mermaid code blocks), `sources` (the approved sources of the topic), `exercises` (a plain list), `messages` (a cursor connection, newest first) and `generation` (the current step and an error code: generation failed or monthly limit reached).
+- `Subtopic` has `state` (`NOT_STARTED`, `GENERATING`, `READY`, `PASSED` or `FADING`), `summary` (Markdown, empty until generated, diagrams are Mermaid code blocks), `sources` (the approved sources of the topic), `exercises` (a plain list), `messages` (a cursor connection, newest first) and `generation` (the current step and an error code: generation failed or monthly limit reached).
 - `Exercise` has the question, answer, hint, explanation, `docUrl`, `options` (ID, text, `isCorrect`; empty for a card only), `shownAs` (`QUIZ` or `CARD`, the server decides, see [the rule](learning-core-data.md#how-a-recall-exercise-is-shown)), `version`, `isSaved`, `isAnswered` (it has an attempt since it was made or last regenerated, so a quiz goes on with the others) and its subtopic with the topic (so "Discuss" can open the chat).
 - **Failed subtopic generation:** `generateSubtopic` also starts a failed one again, the current and the next subtopic too. It is refused while the monthly limit is reached. A run that takes too long, and a late result, are handled as for a topic.
 - `Message` has the role, content (Markdown), `source` (the source of the topic that the answer comes from), `sourceFragment` (the text used from it) and `isFromModelKnowledge`. With model knowledge the source and the fragment are empty. Messages are saved, so the chat is the same after a reload. In step A a subtopic has one session: `askQuestion` adds to it and `messages` returns it. This is for step A only: in step B the user creates several sessions in a topic ([topics, sessions and memory](topics-sessions-design.md)), so build the storage with sessions that can be many. A question keeps its `exerciseId`, and `Message` returns that exercise. When the exercise is deleted or regenerated, the message stays and returns none. `askQuestion` refuses an exercise of another subtopic.
@@ -63,7 +63,7 @@ The state of a topic comes from the shares of these states among its answered ex
 | `FADING` | fading and gap together are 20% or more |
 | `LEARNED` | all other topics |
 
-A passed subtopic has the state `FADING` when fading and gap together are 20% or more of its answered exercises. Otherwise it stays `PASSED`.
+A passed subtopic has the state `FADING` when fading and gap together are 20% or more of its answered exercises. Otherwise, also with no answered exercise, it stays `PASSED`.
 
 ### Exercises in a day
 
