@@ -67,6 +67,12 @@ test('a link in prose is a blocker', () => {
   assert.deepEqual(parseTicket(text, 'o/r').blockers, ['o/r#9']);
 });
 
+test('a ticket for a normal session is never taken', () => {
+  const tickets = [ticket(1, { body: body('Ai-session', 'Nothing') })];
+  assert.equal(parseTicket(tickets[0].body, 'o/r').owner, null);
+  assert.equal(next(tickets), null);
+});
+
 test('a stuck ticket is never taken', () => {
   const tickets = [ticket(1, { labels: ['stuck'] })];
   assert.equal(next(tickets), null);

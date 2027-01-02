@@ -30,7 +30,7 @@ Runs are local. Nothing runs without supervision before stage 1.
 
 ## Queue
 
-- The factory takes only tickets with `Owner: Claude` in Ready.
+- The factory takes only tickets with `Owner: Claude` in Ready. A ticket with `Owner: Ai-session` is Claude work for a normal session.
 - Ready means detailed and approved by the user, even if the ticket is still blocked.
 - `Depends on` lists the blockers as issue links, or says `Nothing`. The factory takes a ticket only when the section exists and all blockers are closed.
 - Older tickets have no `Owner` field, so they are detailed before the factory can take them.
