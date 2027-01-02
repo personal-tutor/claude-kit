@@ -49,8 +49,10 @@ The state of an exercise comes from its open mistake and from its FSRS retrievab
 | Exercise | Rule |
 |---|---|
 | gap | it has an open mistake |
-| fading | no open mistake, and retrievability is below 80% |
+| fading | no open mistake, and the last rating is `again` or retrievability is below 80% |
 | learned | all other answered exercises |
+
+The last rating is needed because retrievability is high right after any review, also after "don't know" on a card, which opens no mistake.
 
 The state of a topic comes from the shares of these states among its answered exercises:
 
