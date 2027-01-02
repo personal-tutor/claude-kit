@@ -28,4 +28,4 @@ RAG from step A: sources are split into fragments and searched with pgvector. An
 
 ## Who writes to the database
 
-Nest.js owns topics, exercises and answers. The AI service returns results to Nest.js and writes only to its own schema: checkpoints and source fragments.
+Nest.js owns topics, exercises and answers. The AI service returns results to Nest.js and writes only to its own schema: source fragments.
