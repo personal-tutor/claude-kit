@@ -65,6 +65,8 @@ The state of a topic comes from the shares of these states among its answered ex
 
 A passed subtopic has the state `FADING` when fading and gap together are 20% or more of its answered exercises. Otherwise, also with no answered exercise, it stays `PASSED`.
 
+When more than one subtopic state fits, `GENERATING` comes first (also for a passed subtopic), then `PASSED` or `FADING`, then `READY`.
+
 ### Exercises in a day
 
 The number of a day counts different exercises. An exercise that was shown twice on one day counts once.
