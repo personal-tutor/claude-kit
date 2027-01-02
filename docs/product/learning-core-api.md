@@ -40,7 +40,32 @@
 
 - `progress` returns the last 7 days, oldest first, each with the date (`YYYY-MM-DD`) and the number of exercises, and three lists of topics: learned, fading and gap. Archived topics are not included.
 - `usage` returns `spentUsd`, `limitUsd` and `isLimitReached`.
-- **Not defined yet:** when a topic is learned, fading or a gap, and whether the number of a day counts attempts or different exercises. Decide both before the real data is built. The contract does not depend on them.
+- The memory states and the number of a day follow the rules below. The contract does not depend on them.
+
+### Memory states
+
+The state of an exercise comes from its open mistake and from its FSRS retrievability (the chance that the user remembers it now). It counts only exercises that are answered.
+
+| Exercise | Rule |
+|---|---|
+| gap | it has an open mistake |
+| fading | no open mistake, and retrievability is below 80% |
+| learned | all other answered exercises |
+
+The state of a topic comes from the shares of these states among its answered exercises:
+
+| `Topic.memoryState` | Rule, the first that matches |
+|---|---|
+| empty | no answered exercise |
+| `GAP` | 20% or more are gap |
+| `FADING` | fading and gap together are 20% or more |
+| `LEARNED` | all other topics |
+
+A passed subtopic has the state `FADING` when fading and gap together are 20% or more of its answered exercises. Otherwise it stays `PASSED`.
+
+### Exercises in a day
+
+The number of a day counts different exercises. An exercise that was shown twice on one day counts once.
 
 ## Submitting an answer
 

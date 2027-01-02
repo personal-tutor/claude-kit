@@ -7,9 +7,13 @@
 
 | Task | How |
 |---|---|
-| New topic | A LangGraph graph: search sources → draft plan → pause for approval → save. A checkpointer keeps the state, so the approval can happen later. |
+| New topic | A LangGraph graph: search sources → draft plan. It ends with the draft, and Nest.js saves it. The graph has no pause and no checkpointer. |
 | Subtopic content | A LangGraph graph: generate → check → retry if needed, at most 3 times |
 | Chat on a subtopic | One model call |
+
+## Plan approval
+
+The draft plan lives only in the database of Nest.js. `updatePlan` edits it and `approvePlan` approves it. Neither resumes a graph, so there is one copy of the plan. Content generation is a separate run that starts after the approval. A retry of a failed topic runs the graph again from the start.
 
 ## Models
 

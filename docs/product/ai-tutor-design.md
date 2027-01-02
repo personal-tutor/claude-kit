@@ -47,7 +47,7 @@ What does not work today: lectures skip use cases and unclear points; there is l
 - API for the frontend: GraphQL (chosen for learning, not to save money).
 - AI service: Python + LangGraph, in the `ai-service/` folder of the backend repo.
 - Frontend: React SPA (Vite), installable on the phone as a PWA.
-- Database: Neon (PostgreSQL + pgvector).
+- Database: Neon (PostgreSQL 18 + pgvector). Local development, CI and tests use the same major version.
 - Hosting and infrastructure as code: Cloud Run and Terraform.
 
 The AI service is private: only Nest.js can call it.
