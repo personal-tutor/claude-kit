@@ -29,7 +29,7 @@
 
 ## Subtopic, exercises and chat
 
-- `Subtopic` has `summary` (Markdown, empty until generated, diagrams are Mermaid code blocks), `sources` (the approved sources of the topic), `exercises` (a plain list), `messages` (a cursor connection, newest first) and `generation` (the current step and an error code: generation failed or monthly limit reached).
+- `Subtopic` has `state` (`NOT_STARTED`, `GENERATING`, `READY`, `PASSED` or `FADING`), `summary` (Markdown, empty until generated, diagrams are Mermaid code blocks), `sources` (the approved sources of the topic), `exercises` (a plain list), `messages` (a cursor connection, newest first) and `generation` (the current step and an error code: generation failed or monthly limit reached).
 - `Exercise` has the question, answer, hint, explanation, `docUrl`, `options` (ID, text, `isCorrect`; empty for a card only), `shownAs` (`QUIZ` or `CARD`, the server decides, see [the rule](learning-core-data.md#how-a-recall-exercise-is-shown)), `version`, `isSaved`, `isAnswered` (it has an attempt since it was made or last regenerated, so a quiz goes on with the others) and its subtopic with the topic (so "Discuss" can open the chat).
 - **Failed subtopic generation:** `generateSubtopic` also starts a failed one again, the current and the next subtopic too. It is refused while the monthly limit is reached. A run that takes too long, and a late result, are handled as for a topic.
 - `Message` has the role, content (Markdown), `source` (the source of the topic that the answer comes from), `sourceFragment` (the text used from it) and `isFromModelKnowledge`. With model knowledge the source and the fragment are empty. Messages are saved, so the chat is the same after a reload. In step A a subtopic has one session: `askQuestion` adds to it and `messages` returns it. This is for step A only: in step B the user creates several sessions in a topic ([topics, sessions and memory](topics-sessions-design.md)), so build the storage with sessions that can be many. A question keeps its `exerciseId`, and `Message` returns that exercise. When the exercise is deleted or regenerated, the message stays and returns none. `askQuestion` refuses an exercise of another subtopic.
@@ -40,7 +40,41 @@
 
 - `progress` returns the last 7 days, oldest first, each with the date (`YYYY-MM-DD`) and the number of exercises, and three lists of topics: learned, fading and gap. Archived topics are not included.
 - `usage` returns `spentUsd`, `limitUsd` and `isLimitReached`.
-- **Not defined yet:** when a topic is learned, fading or a gap, and whether the number of a day counts attempts or different exercises. Decide both before the real data is built. The contract does not depend on them.
+- The memory states and the number of a day follow the rules below. The contract does not depend on them.
+
+### Memory states
+
+The state of an exercise comes from its open mistake and from its FSRS retrievability (the chance that the user remembers it now). It counts only exercises that are answered.
+
+| Exercise | Rule |
+|---|---|
+| gap | it has an open mistake |
+| fading | no open mistake, and the last rating is `again` or retrievability is below 80% |
+| learned | all other answered exercises |
+
+The last rating is needed because retrievability is high right after any review, also after "don't know" on a card, which opens no mistake.
+
+The state of a topic is the `Topic.memoryState` field of the schema, which can be empty. `progress` puts each topic in the list of this state, and a topic with an empty state is in no list. It comes from the shares of the exercise states among the answered exercises:
+
+| `Topic.memoryState` | Rule, the first that matches |
+|---|---|
+| empty | no answered exercise |
+| `GAP` | 20% or more are gap |
+| `FADING` | fading and gap together are 20% or more |
+| `LEARNED` | all other topics |
+
+A passed subtopic has the state `FADING` when fading and gap together are 20% or more of its answered exercises. Otherwise, also with no answered exercise, it stays `PASSED`.
+
+`Subtopic.state` is the first of these that matches:
+
+1. `GENERATING`: a generation step is running. A failed run is not running, so the next rules apply to it.
+2. `FADING` or `PASSED`: the subtopic is passed (`passed_at` is set); the rule above chooses which of the two.
+3. `READY`: it has a summary.
+4. `NOT_STARTED`: all other subtopics.
+
+### Exercises in a day
+
+The number of a day counts different exercises. An exercise that was shown twice on one day counts once.
 
 ## Submitting an answer
 
